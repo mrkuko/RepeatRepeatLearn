@@ -1,0 +1,252 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Reflection;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using RepeatRepeatLearn.Core.Loading;
+using RepeatRepeatLearn.Core.Model;
+using RepeatRepeatLearn.Core.Study;
+using RepeatRepeatLearn.UI.Services;
+
+namespace RepeatRepeatLearn.UI.ViewModels;
+
+/// <summary>Start page: pick question files, see what is in them and choose how to study.</summary>
+public sealed partial class HomeViewModel : ViewModelBase
+{
+    private static readonly FilePickerFileType QuestionFiles = new("Question files")
+    {
+        Patterns = PackLoader.SupportedExtensions.Select(e => "*" + e).ToList(),
+        MimeTypes = ["application/json", "application/yaml", "text/yaml", "application/x-yaml", "application/xml", "text/xml", "text/plain"],
+        AppleUniformTypeIdentifiers = ["public.json", "public.yaml", "public.xml", "public.plain-text"],
+    };
+
+    private IReadOnlyList<PackSource> _sources = [];
+
+    private readonly bool _loaded;
+
+    public HomeViewModel()
+    {
+        var saved = SettingsStore.Load();
+        ShuffleQuestions = saved.ShuffleQuestions;
+        ShuffleOptions = saved.ShuffleOptions;
+        QuestionsPerExam = saved.QuestionsPerExam;
+        ShowCorrectAnswer = saved.ShowCorrectAnswer;
+        HintsEnabled = saved.HintsEnabled;
+        _loaded = true;
+    }
+
+    private static readonly string Version =
+        (typeof(HomeViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "")
+        .Split('+')[0];
+
+    public string VersionText => Version.Length > 0 ? $"Version {Version}" : "";
+
+    private static readonly HashSet<string> SettingNames =
+        [nameof(ShuffleQuestions), nameof(ShuffleOptions), nameof(QuestionsPerExam), nameof(ShowCorrectAnswer), nameof(HintsEnabled)];
+
+    /// <summary>Settings are saved as soon as they change, so they are there next time without pressing anything.</summary>
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (!_loaded || e.PropertyName is null || !SettingNames.Contains(e.PropertyName))
+            return;
+        OnPropertyChanged(nameof(SettingsSummary));
+        SettingsStore.Save(CurrentOptions);
+    }
+
+    /// <summary>One line for the Library page, e.g. "Mixed order · 10 questions per exam · hints on".</summary>
+    public string SettingsSummary => string.Join(" · ",
+        ShuffleQuestions ? "Mixed order" : "In file order",
+        PerExam <= 0 ? "all questions in one exam" : $"{Count(PerExam, "question")} per exam",
+        HintsEnabled ? "hints on" : "hints off",
+        ShowCorrectAnswer ? "answer shown after checking" : "try again before the answer");
+
+    /// <summary>Raised by "Start"; the main view model opens the exam.</summary>
+    public event Action<QuestionPack, StudyOptions>? StartRequested;
+
+    /// <summary>Set by the view once it is on screen; the file picker comes from it.</summary>
+    public IStorageProvider? StorageProvider { get; set; }
+
+    // ---- Loaded pack ---------------------------------------------------------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPack), nameof(PackTitle), nameof(PackDescription), nameof(HasDescription),
+        nameof(QuestionSummary), nameof(TypeSummary), nameof(SourceNames), nameof(ExamPlan))]
+    [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(ReloadCommand))]
+    public partial QuestionPack? Pack { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    public partial string? ErrorMessage { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
+    public ObservableCollection<string> Warnings { get; } = [];
+
+    public bool HasPack => Pack is not null;
+    public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+    public bool HasWarnings => Warnings.Count > 0;
+    public string WarningsTitle => Warnings.Count == 1 ? "1 problem in the file" : $"{Warnings.Count} problems in the file";
+
+    public string PackTitle => Pack?.Title ?? "";
+    public string? PackDescription => Pack?.Description;
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Pack?.Description);
+    public string SourceNames => string.Join(", ", _sources.Select(s => s.Name));
+
+    public string QuestionSummary => Pack is null ? "" : Count(Pack.Questions.Count, "question");
+
+    public string TypeSummary => Pack is null ? "" : string.Join(" · ",
+        Pack.Questions.GroupBy(q => q.Type).OrderBy(g => g.Key).Select(g => $"{g.Count()} {TypeName(g.Key)}"));
+
+    // ---- Study settings ------------------------------------------------------------
+
+    /// <summary>Mixed order; <see cref="InOrder"/> is the other radio button of the pair.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InOrder))]
+    public partial bool ShuffleQuestions { get; set; }
+
+    public bool InOrder
+    {
+        get => !ShuffleQuestions;
+        set => ShuffleQuestions = !value;
+    }
+
+    [ObservableProperty]
+    public partial bool ShuffleOptions { get; set; }
+
+    /// <summary>0 = all questions in one exam. Nullable because the number box may be cleared.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExamPlan))]
+    public partial decimal? QuestionsPerExam { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowCorrectAnswer { get; set; }
+
+    [ObservableProperty]
+    public partial bool HintsEnabled { get; set; }
+
+    /// <summary>E.g. "45 questions → 5 exams (the last one has 5)".</summary>
+    public string ExamPlan
+    {
+        get
+        {
+            if (Pack is null) return "";
+            var total = Pack.Questions.Count;
+            var size = PerExam;
+            if (size <= 0 || size >= total) return $"All {Count(total, "question")} in one exam.";
+            var exams = (total + size - 1) / size;
+            var last = total - (exams - 1) * size;
+            var tail = last == size ? "" : $" (the last one has {last})";
+            return $"{Count(total, "question")} → {exams} exams of {size}{tail}.";
+        }
+    }
+
+    private int PerExam => (int)Math.Clamp(QuestionsPerExam ?? 0, 0, 100_000);
+
+    public StudyOptions CurrentOptions => new()
+    {
+        ShuffleQuestions = ShuffleQuestions,
+        ShuffleOptions = ShuffleOptions,
+        QuestionsPerExam = PerExam,
+        ShowCorrectAnswer = ShowCorrectAnswer,
+        HintsEnabled = HintsEnabled,
+    };
+
+    // ---- Commands --------------------------------------------------------------------
+
+    [RelayCommand]
+    private async Task OpenFilesAsync()
+    {
+        if (StorageProvider is not { CanOpen: true } provider)
+        {
+            ErrorMessage = "This platform cannot open files.";
+            return;
+        }
+
+        var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open question files",
+            AllowMultiple = true,
+            FileTypeFilter = [QuestionFiles, FilePickerFileTypes.All],
+        });
+
+        if (files.Count > 0)
+            await LoadAsync(files.Select(PackSource.FromStorageFile).ToList());
+    }
+
+    [RelayCommand]
+    private Task OpenDemoAsync() => LoadAsync([PackSource.Demo]);
+
+    [RelayCommand(CanExecute = nameof(HasPack))]
+    private Task ReloadAsync() => LoadAsync(_sources);
+
+    [RelayCommand(CanExecute = nameof(HasPack))]
+    private void Start()
+    {
+        if (Pack is null) return;
+        StartRequested?.Invoke(Pack, CurrentOptions);
+    }
+
+    /// <summary>Reads the files; several files are merged into one question pool.</summary>
+    public async Task LoadAsync(IReadOnlyList<PackSource> sources)
+    {
+        if (sources.Count == 0) return;
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var packs = new List<QuestionPack>();
+            var errors = new List<string>();
+            foreach (var source in sources)
+            {
+                try
+                {
+                    packs.Add(await source.LoadAsync());
+                }
+                catch (PackLoadException ex)
+                {
+                    errors.Add(ex.Message);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    errors.Add($"{source.Name}: the file could not be read ({ex.Message}).");
+                }
+            }
+
+            if (packs.Count == 0)
+            {
+                ErrorMessage = string.Join("\n\n", errors);
+                return;
+            }
+
+            _sources = sources;
+            Warnings.Clear();
+            foreach (var w in errors.Concat(packs.SelectMany(p => p.Warnings)))
+                Warnings.Add(w);
+            OnPropertyChanged(nameof(HasWarnings));
+            OnPropertyChanged(nameof(WarningsTitle));
+
+            Pack = QuestionPack.Merge(packs);
+            OnPropertyChanged(nameof(SourceNames));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static string TypeName(QuestionType type) => type switch
+    {
+        QuestionType.Single => "single choice",
+        QuestionType.Multiple => "multiple choice",
+        QuestionType.Text => "typed answer",
+        QuestionType.Match => "matching",
+        QuestionType.Flashcard => "flashcard",
+        _ => type.ToString(),
+    };
+
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+}

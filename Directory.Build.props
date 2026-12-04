@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <Product>RepeatRepeatLearn</Product>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

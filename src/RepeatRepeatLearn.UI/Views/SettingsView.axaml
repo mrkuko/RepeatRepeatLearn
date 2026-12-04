@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             x:Class="RepeatRepeatLearn.UI.Views.SettingsView"
+             x:DataType="vm:HomeViewModel">
+    <ScrollViewer>
+        <StackPanel MaxWidth="760" Margin="24,24,24,32" Spacing="16">
+
+            <StackPanel Spacing="2">
+                <TextBlock Classes="title" Text="Settings" />
+                <TextBlock Classes="muted" Text="How exams are put together and what you see while answering. Changes are saved automatically." />
+            </StackPanel>
+
+            <Border Classes="card">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="label" Text="QUESTION ORDER" />
+                        <RadioButton GroupName="order" Content="Mixed – a new random order each time" IsChecked="{Binding ShuffleQuestions}" />
+                        <RadioButton GroupName="order" Content="In order – as in the file" IsChecked="{Binding InOrder}" />
+                        <CheckBox Content="Mix the answer options too" IsChecked="{Binding ShuffleOptions}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="QUESTIONS PER EXAM" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <NumericUpDown Value="{Binding QuestionsPerExam}" Minimum="0" Maximum="10000" Increment="5"
+                                           FormatString="0" Width="150" />
+                            <TextBlock Classes="caption" VerticalAlignment="Center" Text="0 = all questions at once" />
+                        </StackPanel>
+                        <TextBlock Classes="muted" Text="{Binding ExamPlan}" IsVisible="{Binding HasPack}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="label" Text="WHILE ANSWERING" />
+                        <CheckBox IsChecked="{Binding ShowCorrectAnswer}">
+                            <StackPanel>
+                                <TextBlock Text="Show the correct answer right after checking" />
+                                <TextBlock Classes="caption" Text="When off, a wrong answer can be tried again first." />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding HintsEnabled}">
+                            <StackPanel>
+                                <TextBlock Text="Offer hints" />
+                                <TextBlock Classes="caption" Text="For questions whose file gives a hint." />
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Image Source="{StaticResource LogoImage}" Width="56" Height="56" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="RepeatRepeatLearn" />
+                        <TextBlock Classes="muted" Text="Repeat. Understand. Master." />
+                        <TextBlock Classes="caption" Text="{Binding VersionText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

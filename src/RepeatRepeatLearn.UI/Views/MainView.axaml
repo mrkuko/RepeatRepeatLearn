@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:views="using:RepeatRepeatLearn.UI.Views"
+             x:Class="RepeatRepeatLearn.UI.Views.MainView"
+             x:DataType="vm:MainViewModel">
+    <!-- The app shell: a sidebar on the left, the selected page on the right.
+         On narrow windows (phones) the sidebar is a slim icon rail that opens over the page. -->
+    <SplitView Name="Split"
+               DisplayMode="CompactInline"
+               IsPaneOpen="{Binding IsPaneOpen, Mode=TwoWay}"
+               OpenPaneLength="220" CompactPaneLength="60"
+               PaneBackground="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
+
+        <SplitView.Pane>
+            <DockPanel>
+                <Button DockPanel.Dock="Top" Classes="navtoggle" Command="{Binding TogglePaneCommand}"
+                        ToolTip.Tip="Show or hide the menu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                    <PathIcon Data="{StaticResource IconMenu}" Width="20" Height="20" />
+                </Button>
+
+                <!-- Logo and name; only the logo fits when the sidebar is collapsed. -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,6,0,14" Spacing="12" ClipToBounds="True">
+                    <Image Source="{StaticResource LogoImage}" Width="28" Height="28" />
+                    <TextBlock Text="RepeatRepeatLearn" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
+                </StackPanel>
+
+                <ListBox Classes="nav" SelectedIndex="{Binding SectionIndex}">
+                    <ListBoxItem ToolTip.Tip="Library – your question files">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Library" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip.Tip="Study – the exam in progress">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <PathIcon Data="{StaticResource IconSchool}" />
+                            <TextBlock Text="Study" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip.Tip="Settings">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <PathIcon Data="{StaticResource IconSettings}" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+            </DockPanel>
+        </SplitView.Pane>
+
+        <Panel>
+            <Panel IsVisible="{Binding IsLibrary}"><views:LibraryView DataContext="{Binding Home}" /></Panel>
+            <Panel IsVisible="{Binding IsSettings}"><views:SettingsView DataContext="{Binding Home}" /></Panel>
+
+            <!-- Study: the exam or its results -->
+            <Panel IsVisible="{Binding IsStudy}">
+                <TransitioningContentControl Content="{Binding StudyPage}" IsVisible="{Binding HasStudyPage}">
+                    <TransitioningContentControl.PageTransition>
+                        <CrossFade Duration="0:0:0.15" />
+                    </TransitioningContentControl.PageTransition>
+                </TransitioningContentControl>
+
+                <StackPanel IsVisible="{Binding HasNoStudyPage}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Spacing="12" MaxWidth="360" Margin="24">
+                    <Image Source="{StaticResource LogoImage}" Width="96" Height="96" Opacity="0.7" />
+                    <TextBlock Classes="subtitle" TextAlignment="Center" Text="Nothing to study yet" />
+                    <TextBlock Classes="muted" TextAlignment="Center"
+                               Text="Pick your questions in the Library and press Start. Your exam shows up here." />
+                    <Button Classes="accent icon" HorizontalAlignment="Center" Command="{Binding ShowLibraryCommand}">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Go to Library" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Panel>
+        </Panel>
+    </SplitView>
+</UserControl>

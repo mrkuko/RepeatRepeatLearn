@@ -1,0 +1,9 @@
+# Normalise line endings to LF in the repository; Git converts on checkout as needed.
+* text=auto
+
+*.png binary
+*.ico binary
+
+# Windows-only scripts keep CRLF if ever added
+*.bat text eol=crlf
+*.cmd text eol=crlf

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RepeatRepeatLearn.Core/RepeatRepeatLearn.Core.csproj" />
+    <Project Path="src/RepeatRepeatLearn.Desktop/RepeatRepeatLearn.Desktop.csproj" />
+    <Project Path="src/RepeatRepeatLearn.UI/RepeatRepeatLearn.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RepeatRepeatLearn.Core.Tests/RepeatRepeatLearn.Core.Tests.csproj" />
+  </Folder>
+</Solution>

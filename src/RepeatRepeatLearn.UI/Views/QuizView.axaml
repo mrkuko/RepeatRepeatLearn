@@ -1,0 +1,248 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             x:Class="RepeatRepeatLearn.UI.Views.QuizView"
+             x:DataType="vm:QuizViewModel">
+    <DockPanel>
+        <!-- Top bar: where we are and how it goes -->
+        <Border DockPanel.Dock="Top" Padding="12,10" BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <StackPanel MaxWidth="760" Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding PackTitle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        <TextBlock Classes="caption" Text="{Binding ExamTitle}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="icon" Command="{Binding EndExamCommand}"
+                            ToolTip.Tip="Finish now and see the results; unanswered questions count as mistakes">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconFlag}" />
+                            <TextBlock Text="End exam" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <ProgressBar Value="{Binding Progress}" Maximum="100" MinHeight="6" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="caption" Text="{Binding ProgressText}" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ScoreText}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel MaxWidth="760" Margin="16,20,16,32" Spacing="16">
+                <Border Classes="card">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="label" Text="{Binding Current.Instruction}" />
+                            <SelectableTextBlock Classes="question" Text="{Binding Current.Text}" TextWrapping="Wrap"
+                                                 FontSize="20" FontWeight="SemiBold" />
+                        </StackPanel>
+
+                        <!-- Hint -->
+                        <Border Classes="hint" IsVisible="{Binding Current.IsHintVisible}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Data="{StaticResource IconBulb}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Current.Hint}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- The answer area depends on the question type -->
+                        <ContentControl Content="{Binding Current}">
+                            <ContentControl.DataTemplates>
+
+                                <!-- Single / multiple choice -->
+                                <DataTemplate DataType="vm:ChoiceQuestionViewModel">
+                                    <ItemsControl ItemsSource="{Binding Choices}" IsHitTestVisible="{Binding IsAnswering}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:OptionViewModel">
+                                                <Border Classes="option"
+                                                        Classes.selected="{Binding IsSelected}"
+                                                        Classes.correct="{Binding IsMarkedCorrect}"
+                                                        Classes.missed="{Binding IsMarkedMissed}"
+                                                        Classes.wrong="{Binding IsMarkedWrong}">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <RadioButton IsVisible="{Binding IsSingle}" IsChecked="{Binding IsSelected}"
+                                                                     HorizontalAlignment="Stretch">
+                                                            <TextBlock Text="{Binding Text}" />
+                                                        </RadioButton>
+                                                        <CheckBox IsVisible="{Binding IsMultiple}" IsChecked="{Binding IsSelected}"
+                                                                  HorizontalAlignment="Stretch">
+                                                            <TextBlock Text="{Binding Text}" />
+                                                        </CheckBox>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <TextBlock Classes="caption" Text="{Binding MarkText}" />
+                                                            <PathIcon Data="{StaticResource IconCheck}" Width="16" Height="16"
+                                                                      Foreground="{DynamicResource CorrectBrush}" IsVisible="{Binding IsMarkedCorrect}" />
+                                                            <PathIcon Data="{StaticResource IconCheck}" Width="16" Height="16"
+                                                                      Foreground="{DynamicResource CorrectBrush}" IsVisible="{Binding IsMarkedMissed}" />
+                                                            <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16"
+                                                                      Foreground="{DynamicResource WrongBrush}" IsVisible="{Binding IsMarkedWrong}" />
+                                                            <TextBlock Classes="caption" Opacity="0.6" Text="{Binding Number}"
+                                                                       ToolTip.Tip="Press this number key to choose" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+
+                                <!-- Typed answer -->
+                                <DataTemplate DataType="vm:TextQuestionViewModel">
+                                    <StackPanel Spacing="8">
+                                        <TextBox Text="{Binding Answer}" PlaceholderText="Type your answer and press Enter…"
+                                                 IsReadOnly="{Binding IsFinished}" FontSize="16"
+                                                 AttachedToVisualTree="FocusWhenShown" />
+                                    </StackPanel>
+                                </DataTemplate>
+
+                                <!-- Matching pairs -->
+                                <DataTemplate DataType="vm:MatchQuestionViewModel">
+                                    <ItemsControl ItemsSource="{Binding Rows}" IsHitTestVisible="{Binding IsAnswering}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:MatchRowViewModel">
+                                                <Border Classes="option" Padding="12,8"
+                                                        Classes.correct="{Binding IsMarkedCorrect}"
+                                                        Classes.wrong="{Binding IsMarkedWrong}">
+                                                    <Grid ColumnDefinitions="*,Auto,1.4*" RowDefinitions="Auto,Auto">
+                                                        <TextBlock Text="{Binding Left}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                        <PathIcon Grid.Column="1" Data="{StaticResource IconArrowForward}" Width="16" Height="16"
+                                                                  Margin="10,0" Opacity="0.6" />
+                                                        <ComboBox Grid.Column="2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"
+                                                                  PlaceholderText="Choose…" HorizontalAlignment="Stretch" />
+                                                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="caption correct" Margin="2,6,0,0"
+                                                                   IsVisible="{Binding ShowCorrect}"
+                                                                   Text="{Binding CorrectRight, StringFormat='Correct: {0}'}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+
+                                <!-- Flashcard -->
+                                <DataTemplate DataType="vm:FlashcardQuestionViewModel">
+                                    <StackPanel Spacing="12">
+                                        <Button Classes="accent big icon" Command="{Binding ShowAnswerCommand}" IsVisible="{Binding ShowRevealButton}">
+                                            <StackPanel>
+                                                <PathIcon Data="{StaticResource IconEye}" />
+                                                <TextBlock Text="Show answer" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Border Classes="option" Padding="16" IsVisible="{Binding IsAnswerVisible}">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Classes="label" Text="ANSWER" />
+                                                <SelectableTextBlock Text="{Binding Answer}" FontSize="16" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel Spacing="8" IsVisible="{Binding ShowSelfCheck}">
+                                            <TextBlock FontWeight="SemiBold" Text="Did you know it?" />
+                                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                                <Button Classes="accent icon" Command="{Binding KnewItCommand}">
+                                                    <StackPanel>
+                                                        <PathIcon Data="{StaticResource IconCheck}" />
+                                                        <TextBlock Text="Yes, I knew it" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="icon" Command="{Binding DidNotKnowCommand}">
+                                                    <StackPanel>
+                                                        <PathIcon Data="{StaticResource IconClose}" />
+                                                        <TextBlock Text="No, not yet" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+
+                        <!-- Feedback after checking -->
+                        <Border Classes="feedback" IsVisible="{Binding Current.IsFinished}"
+                                Classes.correct="{Binding Current.IsCorrect}"
+                                Classes.wrong="{Binding Current.IsWrong}"
+                                Classes.revealed="{Binding Current.IsRevealed}">
+                            <StackPanel Spacing="10">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Classes="tone" Data="{StaticResource IconCheck}" Width="20" Height="20" IsVisible="{Binding Current.IsCorrect}" />
+                                    <PathIcon Classes="tone" Data="{StaticResource IconClose}" Width="20" Height="20" IsVisible="{Binding Current.IsWrong}" />
+                                    <PathIcon Classes="tone" Data="{StaticResource IconEye}" Width="20" Height="20" IsVisible="{Binding Current.IsRevealed}" />
+                                    <TextBlock Classes="tone" FontSize="16" FontWeight="SemiBold" Text="{Binding Current.FeedbackTitle}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Current.FeedbackDetail}" IsVisible="{Binding Current.FeedbackDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                <StackPanel Spacing="2" IsVisible="{Binding Current.ShowCorrectAnswerText}">
+                                    <TextBlock Classes="label" Text="CORRECT ANSWER" />
+                                    <SelectableTextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Current.CorrectAnswerText}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{Binding Current.CorrectAnswerNote}"
+                                               IsVisible="{Binding Current.CorrectAnswerNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="2" IsVisible="{Binding Current.ShowExplanation}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconBulb}" Width="14" Height="14" />
+                                        <TextBlock Classes="label" Text="EXPLANATION" />
+                                    </StackPanel>
+                                    <SelectableTextBlock Text="{Binding Current.Explanation}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Actions -->
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="accent big icon" Command="{Binding Current.SubmitCommand}" IsVisible="{Binding Current.ShowCheckButtons}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconCheck}" />
+                                    <TextBlock Text="Check answer" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="big icon" Command="{Binding Current.RevealCommand}" IsVisible="{Binding Current.ShowCheckButtons}"
+                                    ToolTip.Tip="Show the correct answer; the question comes back when you repeat your mistakes">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconHelp}" />
+                                    <TextBlock Text="I don't know" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="big icon" Command="{Binding Current.ShowHintCommand}" IsVisible="{Binding Current.ShowHintButton}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconBulb}" />
+                                    <TextBlock Text="Hint" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Classes="big icon" Command="{Binding Current.TryAgainCommand}" IsVisible="{Binding Current.CanTryAgain}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconReplay}" />
+                                    <TextBlock Text="Try again" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="big icon" Command="{Binding Current.ShowSolutionCommand}" IsVisible="{Binding Current.CanTryAgain}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconEye}" />
+                                    <TextBlock Text="Show answer" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="accent big icon" Command="{Binding NextCommand}" IsVisible="{Binding Current.IsFinished}"
+                                    Name="NextButton">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding NextLabel}" />
+                                    <PathIcon Data="{StaticResource IconArrowForward}" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="caption" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="Keyboard: Enter checks and moves on · 1–9 pick an option" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

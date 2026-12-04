@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RepeatRepeatLearn demo pack (XML). Same questions as demo.yaml and demo.json; see docs/FORMAT.md.
+     Files ending in .xaml are read the same way. -->
+<pack title="Demo – a bit of everything">
+  <description>
+    A short pack that shows every question type: single and multiple choice,
+    true/false, typed answers, matching pairs and flashcards.
+  </description>
+
+  <question id="planets-largest" type="single">
+    <text>Which planet is the largest in the Solar System?</text>
+    <option>Earth</option>
+    <option correct="true">Jupiter</option>
+    <option>Saturn</option>
+    <option>Neptune</option>
+    <hint>It is named after the king of the Roman gods.</hint>
+    <explanation>Jupiter's diameter is about 11 times Earth's; Saturn comes second.</explanation>
+  </question>
+
+  <question id="primes" type="multiple">
+    <text>Which of these numbers are prime?</text>
+    <option correct="true">2</option>
+    <option>4</option>
+    <option correct="true">7</option>
+    <option>9</option>
+    <option correct="true">11</option>
+    <hint>A prime has exactly two divisors, 1 and itself.</hint>
+    <explanation>4 = 2 × 2 and 9 = 3 × 3, so they are not prime. 2 is the only even prime.</explanation>
+  </question>
+
+  <question id="water-boils" type="truefalse" answer="true">
+    <text>At sea level, water boils at 100 °C.</text>
+    <explanation>At normal atmospheric pressure (1 atm) the boiling point of water is 100 °C (212 °F).</explanation>
+  </question>
+
+  <question id="capital-slovakia" type="text">
+    <text>What is the capital of Slovakia?</text>
+    <answer>Bratislava</answer>
+    <hint>It lies on the Danube, close to Vienna.</hint>
+    <explanation>Bratislava has been the capital since Slovakia became independent in 1993.</explanation>
+  </question>
+
+  <question id="h2o" type="text" caseSensitive="true">
+    <text>Write the chemical formula of water.</text>
+    <answer>H2O</answer>
+    <answer>H₂O</answer>
+    <explanation>Two hydrogen atoms and one oxygen atom.</explanation>
+  </question>
+
+  <question id="linux-commands" type="match">
+    <text>Connect each Linux command with what it does.</text>
+    <pair left="ls" right="list files in a folder" />
+    <pair left="cd" right="change the current folder" />
+    <pair left="pwd" right="print the current folder" />
+    <pair left="rm" right="delete files" />
+    <hint>The names are short forms of English words.</hint>
+  </question>
+
+  <question id="photosynthesis" type="flashcard">
+    <text>What is photosynthesis?</text>
+    <answer>
+      The process plants use to turn light, water and carbon dioxide
+      into sugar (glucose) and oxygen.
+    </answer>
+    <hint>Photo = light, synthesis = putting together.</hint>
+  </question>
+
+  <question id="http-ok">
+    <text>Which HTTP status code means "Not Found"?</text>
+    <option>200</option>
+    <option>301</option>
+    <option correct="true">404</option>
+    <option>500</option>
+    <explanation>4xx codes are client errors; 404 means the server has nothing at that address.</explanation>
+  </question>
+
+  <question id="continents" type="multiple">
+    <text>Which of these are continents?</text>
+    <option correct="true">Africa</option>
+    <option>Greenland</option>
+    <option correct="true">Antarctica</option>
+    <option>Arctic</option>
+    <option correct="true">Australia</option>
+    <explanation>Greenland is an island and the Arctic is an ocean region without a continent under it.</explanation>
+  </question>
+
+  <question id="speed-of-light" type="single" shuffle="false">
+    <text>About how fast does light travel in a vacuum?</text>
+    <option>300 km/s</option>
+    <option correct="true">300 000 km/s</option>
+    <option>3 000 000 km/s</option>
+    <option>None of the above</option>
+    <explanation>Exactly 299 792 458 m/s, which is about 300 000 km per second.</explanation>
+  </question>
+</pack>

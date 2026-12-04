@@ -1,0 +1,130 @@
+<p align="center"><img src="src/RepeatRepeatLearn.UI/Assets/app-icon.png" width="96" alt="RepeatRepeatLearn logo"></p>
+
+# RepeatRepeatLearn
+
+**Repeat. Understand. Master.**
+
+A cross-platform study app. Write your questions in a JSON, YAML or XML file (or several files),
+open them, and practise in exams. Questions you get wrong come back until they stick.
+
+<p>
+<img src="docs/screenshots/library.png" width="49%" alt="Library page with a loaded question file and sidebar">
+<img src="docs/screenshots/question.png" width="49%" alt="A question after a wrong answer, with hint and explanation">
+</p>
+
+## Features
+
+- **A proper app layout:** a sidebar with **Library** (your question files), **Study** (the exam in progress and
+  its results) and **Settings** (how to study). The sidebar collapses to icons, and on a phone-sized window it is a
+  slim rail that opens over the page. Leaving the Study page and coming back keeps your exam where you left it.
+- **Question files in JSON, YAML or XML/XAML.** One format for all, documented in [docs/FORMAT.md](docs/FORMAT.md).
+  Open several files at once to study them as one pool, and press **Reload** after editing a file.
+- **Six question types:** single choice, multiple choice, true/false, typed answer, matching pairs ("connect")
+  and flashcards (think → reveal → "I knew it" / "not yet").
+- **In order or mixed.** Questions in file order or in random order; answer options can be mixed too.
+- **Exams of any size.** E.g. 45 questions in exams of 10; **Next exam** moves through the pool and starts a
+  new round after the last one.
+- **While answering:**
+  - **Check answer**, or **I don't know** to reveal the answer (it counts as a mistake to repeat).
+  - **Hint** before answering, **explanation** after it.
+  - **Show the correct answer right after checking**: an option. When it is off, a wrong answer can be tried again first.
+- **At the end:** score, every question with your answer and the correct one, and then **Repeat mistakes**,
+  **Repeat exam**, **Next exam** or back to the Library.
+- Light and dark theme (follows the system), keyboard shortcuts (Enter = check / next, 1–9 = pick an option),
+  settings saved automatically as you change them.
+
+## Platforms
+
+| Platform                  | Status                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| Linux, Windows, macOS     | `src/RepeatRepeatLearn.Desktop`, ready to run                                     |
+| Android                   | `src/RepeatRepeatLearn.Android`, needs the .NET Android workload (see below)      |
+| iOS, browser (WebAssembly) | Not added yet; the shared UI already supports them (add a head project like Android's) |
+
+Built with [.NET 10](https://dotnet.microsoft.com/) and [Avalonia UI 12](https://avaloniaui.net/).
+
+## Run it
+
+You need the .NET 10 SDK.
+
+```bash
+dotnet run --project src/RepeatRepeatLearn.Desktop
+```
+
+Open the **Library**, press **Try the demo** to see every question type, or open your own file. A file can also be given on the
+command line (this is also how "Open with…" works):
+
+```bash
+dotnet run --project src/RepeatRepeatLearn.Desktop -- samples/demo.yaml
+```
+
+### A standalone program
+
+```bash
+# Linux (use win-x64 / osx-arm64 / osx-x64 for the others)
+dotnet publish src/RepeatRepeatLearn.Desktop -c Release -r linux-x64 --self-contained \
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/linux-x64
+./publish/linux-x64/RepeatRepeatLearn
+```
+
+### Android
+
+```bash
+dotnet workload install android      # once; needs the Android SDK
+dotnet build src/RepeatRepeatLearn.Android -c Release
+```
+
+The Android project is not part of `RepeatRepeatLearn.slnx`, so building the solution works without the workload.
+
+## Write your own questions
+
+```yaml
+title: Linux basics
+questions:
+  - question: Which command lists the files in a folder?
+    options: [ls, cd, pwd]
+    answer: ls
+    hint: Short for "list".
+    explanation: ls = list; cd = change directory; pwd = print working directory.
+
+  - type: text
+    question: Which command deletes a file?
+    answer: rm
+
+  - type: match
+    question: Connect each command with what it does.
+    pairs: { ls: list files, cd: change folder, pwd: show current folder }
+```
+
+The full reference, including JSON and XML, is in **[docs/FORMAT.md](docs/FORMAT.md)**; the demo pack is in
+[samples/](samples) in all three formats. Mistakes in a file (a typo in a field name, an answer that is not one
+of the options…) are listed in the Library; the rest of the file still works.
+
+## Project layout
+
+```
+src/
+  RepeatRepeatLearn.Core/      Loading files, checking answers, exams. No UI, unit-tested.
+    Loading/                   JSON / YAML / XML → one plain tree → questions (PackMapper)
+    Model/                     Question, QuestionPack
+    Study/                     AnswerChecker, StudyCourse (pool → exams), Exam, ExamItem
+  RepeatRepeatLearn.UI/        Avalonia views and view models shared by every platform
+  RepeatRepeatLearn.Desktop/   Desktop launcher (Linux, Windows, macOS)
+  RepeatRepeatLearn.Android/   Android launcher
+tests/RepeatRepeatLearn.Core.Tests/
+samples/                       Demo pack as YAML, JSON and XML
+docs/FORMAT.md                 Question file reference
+```
+
+## Tests
+
+```bash
+dotnet test --project tests/RepeatRepeatLearn.Core.Tests
+```
+
+The tests also load every example in `docs/FORMAT.md` and check that the three demo files give identical questions.
+
+## License
+
+[MIT](LICENSE). The UI icons are from [Material Design Icons](https://github.com/google/material-design-icons)
+(Apache License 2.0); the Inter font comes with the Avalonia.Fonts.Inter package (SIL Open Font License).

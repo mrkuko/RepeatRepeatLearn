@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             x:Class="RepeatRepeatLearn.UI.Views.ResultsView"
+             x:DataType="vm:ResultsViewModel">
+    <ScrollViewer>
+        <StackPanel MaxWidth="760" Margin="16,24,16,32" Spacing="16">
+
+            <Grid ColumnDefinitions="Auto,*">
+                <Image Source="{StaticResource LogoImage}" Width="44" Height="44" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding PackTitle}" />
+                    <TextBlock Classes="caption" Text="{Binding ExamTitle}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Score -->
+            <Border Classes="card">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock FontSize="48" FontWeight="Bold" Text="{Binding ScoreText}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="subtitle" Text="{Binding Verdict}" />
+                            <TextBlock Classes="muted" Text="{Binding ScoreDetail}" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar Value="{Binding ScorePercent}" Maximum="100" MinHeight="8" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Border Classes="chip correct">
+                            <TextBlock Text="{Binding CorrectCount, StringFormat='{}{0} correct'}" />
+                        </Border>
+                        <Border Classes="chip wrong" IsVisible="{Binding HasWrong}">
+                            <TextBlock Text="{Binding WrongCount, StringFormat='{}{0} wrong'}" />
+                        </Border>
+                        <Border Classes="chip revealed" IsVisible="{Binding HasRevealed}">
+                            <TextBlock Text="{Binding RevealedCount, StringFormat='{}{0} didn\'t know'}" />
+                        </Border>
+                        <Border Classes="chip unanswered" IsVisible="{Binding HasUnanswered}">
+                            <TextBlock Text="{Binding UnansweredCount, StringFormat='{}{0} not answered'}" />
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- What next -->
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="big icon" Classes.accent="{Binding HasMistakes}"
+                        Command="{Binding RepeatMistakesCommand}" IsVisible="{Binding HasMistakes}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconReplay}" />
+                        <TextBlock Text="{Binding RepeatMistakesLabel}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="big icon" Command="{Binding RepeatCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconRefresh}" />
+                        <TextBlock Text="Repeat exam" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="big icon" Classes.accent="{Binding !HasMistakes}" Command="{Binding NextExamCommand}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding NextExamLabel}" />
+                        <PathIcon Data="{StaticResource IconArrowForward}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="big icon" Command="{Binding HomeCommand}" ToolTip.Tip="Leave the results and choose other questions">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                        <TextBlock Text="Back to Library" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <!-- Every question -->
+            <TextBlock Classes="subtitle" Text="Questions" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ResultItemViewModel">
+                        <Border Classes="card" Padding="16,12">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel Width="22" Margin="0,2,12,0" VerticalAlignment="Top">
+                                    <PathIcon Classes="correct" Data="{StaticResource IconCheck}" Width="20" Height="20" IsVisible="{Binding IsCorrect}" />
+                                    <PathIcon Classes="wrong" Data="{StaticResource IconClose}" Width="20" Height="20" IsVisible="{Binding IsWrong}" />
+                                    <PathIcon Classes="revealed" Data="{StaticResource IconEye}" Width="20" Height="20" IsVisible="{Binding IsRevealed}" />
+                                    <PathIcon Data="{StaticResource IconHelp}" Width="20" Height="20" Opacity="0.6" IsVisible="{Binding IsUnanswered}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock FontWeight="SemiBold">
+                                        <Run Text="{Binding Number, StringFormat='{}{0}.'}" />
+                                        <Run Text="{Binding Question}" />
+                                    </TextBlock>
+                                    <TextBlock Classes="caption" Text="{Binding OutcomeText}" />
+                                    <TextBlock IsVisible="{Binding HasGivenAnswer}" Classes="wrong"
+                                               Text="{Binding GivenAnswer, StringFormat='Your answer: {0}'}" />
+                                    <StackPanel IsVisible="{Binding ShowCorrectAnswer}">
+                                        <TextBlock Classes="label" Text="CORRECT ANSWER" Margin="0,2,0,0" />
+                                        <SelectableTextBlock Text="{Binding CorrectAnswer}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Classes="muted" Text="{Binding Explanation}" IsVisible="{Binding HasExplanation}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

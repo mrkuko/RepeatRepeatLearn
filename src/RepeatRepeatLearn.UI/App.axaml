@@ -1,0 +1,37 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:views="using:RepeatRepeatLearn.UI.Views"
+             x:Class="RepeatRepeatLearn.UI.App"
+             Name="RepeatRepeatLearn"
+             RequestedThemeVariant="Default">
+    <!-- "Default" follows the system's light/dark setting. -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/AppResources.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Accent colour (buttons, selection) in the logo's green. -->
+            <Color x:Key="SystemAccentColor">#1F883D</Color>
+            <Color x:Key="SystemAccentColorDark1">#1A7F37</Color>
+            <Color x:Key="SystemAccentColorDark2">#116329</Color>
+            <Color x:Key="SystemAccentColorDark3">#044F1E</Color>
+            <Color x:Key="SystemAccentColorLight1">#2DA44E</Color>
+            <Color x:Key="SystemAccentColorLight2">#4AC26B</Color>
+            <Color x:Key="SystemAccentColorLight3">#6FDD8B</Color>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <!-- Which view shows which page. Explicit templates (rather than a reflection-based
+         view locator) keep the app safe for trimming on Android and in the browser. -->
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:QuizViewModel"><views:QuizView /></DataTemplate>
+        <DataTemplate DataType="vm:ResultsViewModel"><views:ResultsView /></DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="/Styles/AppStyles.axaml" />
+    </Application.Styles>
+</Application>

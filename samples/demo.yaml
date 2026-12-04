@@ -1,0 +1,97 @@
+# RepeatRepeatLearn demo pack (YAML).
+# The same questions exist as demo.json and demo.xml; see docs/FORMAT.md for every option.
+title: Demo – a bit of everything
+description: >
+  A short pack that shows every question type: single and multiple choice,
+  true/false, typed answers, matching pairs and flashcards.
+
+questions:
+  - id: planets-largest
+    type: single
+    question: Which planet is the largest in the Solar System?
+    options: [Earth, Jupiter, Saturn, Neptune]
+    answer: Jupiter
+    hint: It is named after the king of the Roman gods.
+    explanation: Jupiter's diameter is about 11 times Earth's; Saturn comes second.
+
+  - id: primes
+    type: multiple
+    question: Which of these numbers are prime?
+    options:
+      - text: "2"
+        correct: true
+      - "4"
+      - text: "7"
+        correct: true
+      - "9"
+      - text: "11"
+        correct: true
+    hint: A prime has exactly two divisors, 1 and itself.
+    explanation: 4 = 2 × 2 and 9 = 3 × 3, so they are not prime. 2 is the only even prime.
+
+  - id: water-boils
+    type: truefalse
+    question: At sea level, water boils at 100 °C.
+    answer: true
+    explanation: At normal atmospheric pressure (1 atm) the boiling point of water is 100 °C (212 °F).
+
+  - id: capital-slovakia
+    type: text
+    question: What is the capital of Slovakia?
+    answers: [Bratislava]
+    hint: It lies on the Danube, close to Vienna.
+    explanation: Bratislava has been the capital since Slovakia became independent in 1993.
+
+  - id: h2o
+    type: text
+    question: Write the chemical formula of water.
+    answers: [H2O, H₂O]
+    caseSensitive: true
+    explanation: Two hydrogen atoms and one oxygen atom.
+
+  - id: linux-commands
+    type: match
+    question: Connect each Linux command with what it does.
+    pairs:
+      - left: ls
+        right: list files in a folder
+      - left: cd
+        right: change the current folder
+      - left: pwd
+        right: print the current folder
+      - left: rm
+        right: delete files
+    hint: The names are short forms of English words.
+
+  - id: photosynthesis
+    type: flashcard
+    question: What is photosynthesis?
+    answer: |
+      The process plants use to turn light, water and carbon dioxide
+      into sugar (glucose) and oxygen.
+    hint: "Photo = light, synthesis = putting together."
+
+  - id: http-ok
+    question: Which HTTP status code means "Not Found"?
+    options: ["200", "301", "404", "500"]
+    answer: "404"
+    explanation: 4xx codes are client errors; 404 means the server has nothing at that address.
+
+  - id: continents
+    type: multiple
+    question: Which of these are continents?
+    options: [Africa, Greenland, Antarctica, Arctic, Australia]
+    answers: [Africa, Antarctica, Australia]
+    explanation: Greenland is an island and the Arctic is an ocean region without a continent under it.
+
+  - id: speed-of-light
+    type: single
+    question: About how fast does light travel in a vacuum?
+    options:
+      - 300 km/s
+      - 300 000 km/s
+      - 3 000 000 km/s
+      - None of the above
+    answer: 300 000 km/s
+    shuffle: false
+    explanation: Exactly 299 792 458 m/s, which is about 300 000 km per second.
