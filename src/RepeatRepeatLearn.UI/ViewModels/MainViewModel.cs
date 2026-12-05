@@ -19,8 +19,15 @@ public sealed partial class MainViewModel : ViewModelBase
         Home = new HomeViewModel(Session);
         Home.StartRequested += StartCourse;
         Home.SettingsRequested += () => Navigate(AppSection.Settings);
-        Account = new AccountViewModel(Session);
+        Auth = new AuthService(Session, Path.Combine(Path.GetDirectoryName(SettingsStore.FilePath)!, "session.json"));
+        Account = new AccountViewModel(Session, Auth);
     }
+
+    /// <summary>Signing in and out (Supabase).</summary>
+    public AuthService Auth { get; }
+
+    /// <summary>At start-up: sign back in whoever was signed in last time.</summary>
+    public Task StartAsync() => Auth.RestoreAsync();
 
     /// <summary>Who is studying (a guest until someone signs in).</summary>
     public UserSession Session { get; } = new();

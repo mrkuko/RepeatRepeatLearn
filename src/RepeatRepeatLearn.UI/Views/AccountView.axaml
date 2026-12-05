@@ -30,38 +30,67 @@
                     </Grid>
 
                     <!-- Guest -->
-                    <StackPanel Spacing="12" IsVisible="{Binding Session.IsGuest}">
+                    <StackPanel Spacing="8" IsVisible="{Binding Session.IsGuest}">
                         <Border Classes="divider" />
-                        <TextBlock Text="You are studying as a guest. Your question files and settings stay on this device." />
-                        <WrapPanel ItemSpacing="8" LineSpacing="8">
-                            <Button Classes="accent icon" Command="{Binding SignInCommand}">
-                                <StackPanel>
-                                    <PathIcon Data="{StaticResource IconLogin}" />
-                                    <TextBlock Text="Sign in" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="icon" Command="{Binding CreateAccountCommand}">
-                                <StackPanel>
-                                    <PathIcon Data="{StaticResource IconPersonAdd}" />
-                                    <TextBlock Text="Create account" />
-                                </StackPanel>
-                            </Button>
-                            <Border Classes="tag" VerticalAlignment="Center" IsVisible="{Binding !CanSignIn}">
-                                <TextBlock Text="Coming soon" />
-                            </Border>
-                        </WrapPanel>
+                        <TextBlock Classes="muted" Margin="0,4,0,0"
+                                   Text="You are studying as a guest. Sign in to have your own account; studying keeps working without one." />
                     </StackPanel>
 
                     <!-- Signed in -->
                     <StackPanel Spacing="12" IsVisible="{Binding Session.IsSignedIn}">
                         <Border Classes="divider" />
-                        <Button Classes="icon" Command="{Binding SignOutCommand}">
+                        <Button Classes="icon" Command="{Binding SignOutCommand}" IsEnabled="{Binding !IsBusy}">
                             <StackPanel>
                                 <PathIcon Data="{StaticResource IconLogout}" />
                                 <TextBlock Text="Sign out" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Sign in / create an account -->
+            <Border Classes="card" IsVisible="{Binding Session.IsGuest}">
+                <StackPanel Spacing="12" MaxWidth="420">
+                    <TextBlock Classes="subtitle" Text="{Binding FormTitle}" />
+
+                    <Border Classes="hint" IsVisible="{Binding HasInfo}">
+                        <TextBlock Text="{Binding InfoMessage}" />
+                    </Border>
+
+                    <StackPanel Spacing="4" IsVisible="{Binding IsSignUp}">
+                        <TextBlock Classes="label" Text="NAME" />
+                        <TextBox Text="{Binding DisplayName}" PlaceholderText="How should we call you?" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="EMAIL" />
+                        <TextBox Text="{Binding Email}" PlaceholderText="you@example.com" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="PASSWORD" />
+                        <TextBox Classes="revealPasswordButton" Text="{Binding Password}" PasswordChar="•">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                    </StackPanel>
+
+                    <Border Classes="error" IsVisible="{Binding HasError}">
+                        <TextBlock Text="{Binding ErrorMessage}" />
+                    </Border>
+
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+                    <Button Classes="accent big icon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding SubmitCommand}" IsEnabled="{Binding !IsBusy}">
+                        <StackPanel>
+                            <PathIcon Data="{StaticResource IconLogin}" />
+                            <TextBlock Text="{Binding SubmitText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="link" HorizontalAlignment="Center" Command="{Binding SwitchModeCommand}" IsEnabled="{Binding !IsBusy}">
+                        <TextBlock Text="{Binding SwitchModeText}" />
+                    </Button>
                 </StackPanel>
             </Border>
 

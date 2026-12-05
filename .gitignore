@@ -455,3 +455,8 @@ $RECYCLE.BIN/
 
 # Scratch notes
 Garbage/
+
+# Local secrets (Supabase database password etc.); never commit
+.env
+.env.*
+!.env.example

@@ -21,7 +21,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var main = new MainViewModel();
+            var main = Started(new MainViewModel());
             desktop.MainWindow = new MainWindow { DataContext = main };
 
             // Question files given on the command line (or by "Open with…") are loaded right away.
@@ -31,13 +31,19 @@ public partial class App : Application
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
-            activity.MainViewFactory = () => new MainView { DataContext = new MainViewModel() };
+            activity.MainViewFactory = () => new MainView { DataContext = Started(new MainViewModel()) };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
         {
-            singleView.MainView = new MainView { DataContext = new MainViewModel() };
+            singleView.MainView = new MainView { DataContext = Started(new MainViewModel()) };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static MainViewModel Started(MainViewModel main)
+    {
+        _ = main.StartAsync();
+        return main;
     }
 }

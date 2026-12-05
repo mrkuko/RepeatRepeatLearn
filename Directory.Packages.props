@@ -15,6 +15,8 @@
 
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <!-- Accounts (sign-in) and, later, syncing: https://supabase.com -->
+    <PackageVersion Include="Supabase" Version="8.15.0" />
 
     <!-- Tests -->
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
