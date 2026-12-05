@@ -3,51 +3,87 @@
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
              x:Class="RepeatRepeatLearn.UI.Views.SettingsView"
              x:DataType="vm:HomeViewModel">
+    <!-- Each setting is a row: what it does on the left, the switch or number on the right. -->
+    <UserControl.Resources>
+        <!-- Switches without the "On"/"Off" text and the room kept for it, so they line up at the right edge. -->
+        <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
+        <GridLength x:Key="ToggleSwitchPreContentMargin">0</GridLength>
+        <GridLength x:Key="ToggleSwitchPostContentMargin">0</GridLength>
+    </UserControl.Resources>
     <ScrollViewer>
-        <StackPanel MaxWidth="760" Margin="24,24,24,32" Spacing="16">
+        <StackPanel Classes="page">
 
             <StackPanel Spacing="2">
                 <TextBlock Classes="title" Text="Settings" />
                 <TextBlock Classes="muted" Text="How exams are put together and what you see while answering. Changes are saved automatically." />
             </StackPanel>
 
-            <Border Classes="card">
-                <StackPanel Spacing="16">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="label" Text="QUESTION ORDER" />
-                        <RadioButton GroupName="order" Content="Mixed – a new random order each time" IsChecked="{Binding ShuffleQuestions}" />
-                        <RadioButton GroupName="order" Content="In order – as in the file" IsChecked="{Binding InOrder}" />
-                        <CheckBox Content="Mix the answer options too" IsChecked="{Binding ShuffleOptions}" Margin="0,4,0,0" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="label" Text="QUESTIONS PER EXAM" />
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <NumericUpDown Value="{Binding QuestionsPerExam}" Minimum="0" Maximum="10000" Increment="5"
-                                           FormatString="0" Width="150" />
-                            <TextBlock Classes="caption" VerticalAlignment="Center" Text="0 = all questions at once" />
-                        </StackPanel>
-                        <TextBlock Classes="muted" Text="{Binding ExamPlan}" IsVisible="{Binding HasPack}" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="label" Text="WHILE ANSWERING" />
-                        <CheckBox IsChecked="{Binding ShowCorrectAnswer}">
-                            <StackPanel>
-                                <TextBlock Text="Show the correct answer right after checking" />
-                                <TextBlock Classes="caption" Text="When off, a wrong answer can be tried again first." />
+            <TextBlock Classes="section" Text="Exams" />
+            <Border Classes="card list">
+                <StackPanel>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconReplay}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Mix the question order" />
+                                <TextBlock Classes="caption" Text="A new random order every time. Off: the order of the file." />
                             </StackPanel>
-                        </CheckBox>
-                        <CheckBox IsChecked="{Binding HintsEnabled}">
-                            <StackPanel>
-                                <TextBlock Text="Offer hints" />
-                                <TextBlock Classes="caption" Text="For questions whose file gives a hint." />
+                            <ToggleSwitch Grid.Column="2" Margin="16,0,0,0" IsChecked="{Binding ShuffleQuestions}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconTune}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Mix the answer options" />
+                                <TextBlock Classes="caption" Text="Show the options of choice questions in a random order." />
                             </StackPanel>
-                        </CheckBox>
-                    </StackPanel>
+                            <ToggleSwitch Grid.Column="2" Margin="16,0,0,0" IsChecked="{Binding ShuffleOptions}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconSchool}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Questions per exam" />
+                                <TextBlock Classes="caption" Text="0 = all questions in one exam." />
+                                <TextBlock Classes="caption" Text="{Binding ExamPlan}" IsVisible="{Binding HasPack}" />
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center"
+                                           Value="{Binding QuestionsPerExam}" Minimum="0" Maximum="10000" Increment="5"
+                                           FormatString="0" Width="130" />
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Border>
 
+            <TextBlock Classes="section" Text="While answering" />
+            <Border Classes="card list">
+                <StackPanel>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconEye}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Show the correct answer right after checking" />
+                                <TextBlock Classes="caption" Text="When off, a wrong answer can be tried again first." />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" Margin="16,0,0,0" IsChecked="{Binding ShowCorrectAnswer}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconBulb}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Offer hints" />
+                                <TextBlock Classes="caption" Text="For questions whose file gives a hint." />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" Margin="16,0,0,0" IsChecked="{Binding HintsEnabled}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="About" />
             <Border Classes="card">
                 <Grid ColumnDefinitions="Auto,*">
                     <Image Source="{StaticResource LogoImage}" Width="56" Height="56" VerticalAlignment="Center" />

@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             x:Class="RepeatRepeatLearn.UI.Views.AccountView"
+             x:DataType="vm:AccountViewModel">
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <StackPanel Spacing="2">
+                <TextBlock Classes="title" Text="Account" />
+                <TextBlock Classes="muted" Text="Who is studying on this device." />
+            </StackPanel>
+
+            <!-- Profile -->
+            <Border Classes="card">
+                <StackPanel Spacing="18">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Panel>
+                            <Border Classes="avatar large" IsVisible="{Binding Session.IsSignedIn}">
+                                <TextBlock Text="{Binding Session.Initials}" />
+                            </Border>
+                            <Border Classes="avatar large guest" IsVisible="{Binding Session.IsGuest}">
+                                <PathIcon Data="{StaticResource IconPerson}" />
+                            </Border>
+                        </Panel>
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Session.DisplayName}" />
+                            <TextBlock Classes="muted" Text="{Binding Session.StatusText}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Guest -->
+                    <StackPanel Spacing="12" IsVisible="{Binding Session.IsGuest}">
+                        <Border Classes="divider" />
+                        <TextBlock Text="You are studying as a guest. Your question files and settings stay on this device." />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="accent icon" Command="{Binding SignInCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconLogin}" />
+                                    <TextBlock Text="Sign in" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="icon" Command="{Binding CreateAccountCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconPersonAdd}" />
+                                    <TextBlock Text="Create account" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="tag" VerticalAlignment="Center" IsVisible="{Binding !CanSignIn}">
+                                <TextBlock Text="Coming soon" />
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Signed in -->
+                    <StackPanel Spacing="12" IsVisible="{Binding Session.IsSignedIn}">
+                        <Border Classes="divider" />
+                        <Button Classes="icon" Command="{Binding SignOutCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconLogout}" />
+                                <TextBlock Text="Sign out" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="This device" />
+            <Border Classes="card list">
+                <StackPanel>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconDevices}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="Settings are saved here" />
+                                <SelectableTextBlock Classes="caption" Text="{Binding SettingsLocation}" TextWrapping="Wrap"
+                                                     FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

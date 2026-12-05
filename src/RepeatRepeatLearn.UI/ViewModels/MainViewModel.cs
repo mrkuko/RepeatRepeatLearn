@@ -2,11 +2,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RepeatRepeatLearn.Core.Model;
 using RepeatRepeatLearn.Core.Study;
+using RepeatRepeatLearn.UI.Services;
 
 namespace RepeatRepeatLearn.UI.ViewModels;
 
-/// <summary>The pages the sidebar switches between. The order is the order of the sidebar items.</summary>
-public enum AppSection { Library, Study, Settings }
+/// <summary>The pages the sidebar switches between.</summary>
+public enum AppSection { Library, Study, Settings, Account }
 
 /// <summary>The app shell: sidebar selection, plus the exam (or results) shown on the Study page.</summary>
 public sealed partial class MainViewModel : ViewModelBase
@@ -15,33 +16,31 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        Home = new HomeViewModel();
+        Home = new HomeViewModel(Session);
         Home.StartRequested += StartCourse;
+        Home.SettingsRequested += () => Navigate(AppSection.Settings);
+        Account = new AccountViewModel(Session);
     }
+
+    /// <summary>Who is studying (a guest until someone signs in).</summary>
+    public UserSession Session { get; } = new();
 
     /// <summary>Question files and study settings (shown by the Library and Settings pages).</summary>
     public HomeViewModel Home { get; }
 
+    /// <summary>The Account page, opened from the account card at the bottom of the sidebar.</summary>
+    public AccountViewModel Account { get; }
+
     // ---- Sidebar ---------------------------------------------------------------------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SectionIndex), nameof(IsLibrary), nameof(IsStudy), nameof(IsSettings))]
+    [NotifyPropertyChangedFor(nameof(IsLibrary), nameof(IsStudy), nameof(IsSettings), nameof(IsAccount))]
     public partial AppSection Section { get; set; }
-
-    /// <summary>For the sidebar list; -1 (nothing selected) is ignored.</summary>
-    public int SectionIndex
-    {
-        get => (int)Section;
-        set
-        {
-            if (Enum.IsDefined(typeof(AppSection), value))
-                Section = (AppSection)value;
-        }
-    }
 
     public bool IsLibrary => Section == AppSection.Library;
     public bool IsStudy => Section == AppSection.Study;
     public bool IsSettings => Section == AppSection.Settings;
+    public bool IsAccount => Section == AppSection.Account;
 
     [ObservableProperty]
     public partial bool IsPaneOpen { get; set; } = true;
@@ -58,6 +57,15 @@ public sealed partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void TogglePane() => IsPaneOpen = !IsPaneOpen;
 
+    /// <summary>A sidebar item was chosen (also when it is the page already shown: the open overlay still closes).</summary>
+    [RelayCommand]
+    private void Navigate(AppSection section)
+    {
+        Section = section;
+        if (IsPaneOverlay)
+            IsPaneOpen = false;
+    }
+
     [RelayCommand]
     private void ShowLibrary() => Section = AppSection.Library;
 
@@ -65,11 +73,14 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>The exam in progress or its results; null when nothing was started.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStudyPage), nameof(HasNoStudyPage))]
+    [NotifyPropertyChangedFor(nameof(HasStudyPage), nameof(HasNoStudyPage), nameof(IsExamInProgress))]
     public partial ViewModelBase? StudyPage { get; set; }
 
     public bool HasStudyPage => StudyPage is not null;
     public bool HasNoStudyPage => StudyPage is null;
+
+    /// <summary>An exam is open and not finished: the sidebar marks the Study item.</summary>
+    public bool IsExamInProgress => StudyPage is QuizViewModel;
 
     /// <summary>System "back" (Android back button, browser back): one step towards the Library.</summary>
     public bool GoBack()

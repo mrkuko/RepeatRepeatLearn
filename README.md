@@ -14,9 +14,10 @@ open them, and practise in exams. Questions you get wrong come back until they s
 
 ## Features
 
-- **A proper app layout:** a sidebar with **Library** (your question files), **Study** (the exam in progress and
-  its results) and **Settings** (how to study). The sidebar collapses to icons, and on a phone-sized window it is a
-  slim rail that opens over the page. Leaving the Study page and coming back keeps your exam where you left it.
+- **A proper app layout:** a sidebar with **Library** (your question files) and **Study** (the exam in progress and
+  its results) at the top, and **Settings** (how to study) and your **Account** at the bottom. The sidebar collapses
+  to icons, and on a phone-sized window it is a slim rail that opens over the page. Leaving the Study page and coming
+  back keeps your exam where you left it.
 - **Question files in JSON, YAML or XML/XAML.** One format for all, documented in [docs/FORMAT.md](docs/FORMAT.md).
   Open several files at once to study them as one pool, and press **Reload** after editing a file.
 - **Six question types:** single choice, multiple choice, true/false, typed answer, matching pairs ("connect")

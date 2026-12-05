@@ -5,52 +5,126 @@
              x:Class="RepeatRepeatLearn.UI.Views.MainView"
              x:DataType="vm:MainViewModel">
     <!-- The app shell: a sidebar on the left, the selected page on the right.
-         On narrow windows (phones) the sidebar is a slim icon rail that opens over the page. -->
+         Sidebar: menu toggle and brand at the top, the study pages under them, and Settings and the
+         account card at the bottom. On narrow windows (phones) it is a slim icon rail that opens over the page. -->
     <SplitView Name="Split"
                DisplayMode="CompactInline"
                IsPaneOpen="{Binding IsPaneOpen, Mode=TwoWay}"
-               OpenPaneLength="220" CompactPaneLength="60"
+               OpenPaneLength="248" CompactPaneLength="60"
                PaneBackground="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
 
         <SplitView.Pane>
-            <DockPanel>
-                <Button DockPanel.Dock="Top" Classes="navtoggle" Command="{Binding TogglePaneCommand}"
-                        ToolTip.Tip="Show or hide the menu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
-                    <PathIcon Data="{StaticResource IconMenu}" Width="20" Height="20" />
-                </Button>
+            <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+                <Border.Resources>
+                    <!-- Sidebar buttons: no frame, a soft highlight under the pointer. -->
+                    <StaticResource x:Key="ButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                    <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                    <StaticResource x:Key="ButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                </Border.Resources>
 
-                <!-- Logo and name; only the logo fits when the sidebar is collapsed. -->
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,6,0,14" Spacing="12" ClipToBounds="True">
-                    <Image Source="{StaticResource LogoImage}" Width="28" Height="28" />
-                    <TextBlock Text="RepeatRepeatLearn" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
-                </StackPanel>
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Button Classes="nav" HorizontalAlignment="Left" Margin="6,8,6,0"
+                            Command="{Binding TogglePaneCommand}" ToolTip.Tip="Show or hide the menu">
+                        <PathIcon Data="{StaticResource IconMenu}" />
+                    </Button>
 
-                <ListBox Classes="nav" SelectedIndex="{Binding SectionIndex}">
-                    <ListBoxItem ToolTip.Tip="Library – your question files">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <PathIcon Data="{StaticResource IconFolder}" />
-                            <TextBlock Text="Library" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
+                    <!-- Logo and name; only the logo fits when the sidebar is collapsed. -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="16,12,8,20" ClipToBounds="True">
+                        <Image Source="{StaticResource LogoImage}" Width="28" Height="28" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsPaneOpen}">
+                            <TextBlock Text="RepeatRepeatLearn" FontWeight="SemiBold" FontSize="15" TextWrapping="NoWrap" />
+                            <TextBlock Classes="caption" Text="Repeat. Understand. Master." TextWrapping="NoWrap" />
                         </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem ToolTip.Tip="Study – the exam in progress">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <PathIcon Data="{StaticResource IconSchool}" />
-                            <TextBlock Text="Study" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem ToolTip.Tip="Settings">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <PathIcon Data="{StaticResource IconSettings}" />
-                            <TextBlock Text="Settings" VerticalAlignment="Center" TextWrapping="NoWrap" IsVisible="{Binding IsPaneOpen}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                </ListBox>
-            </DockPanel>
+                    </Grid>
+
+                    <!-- Study pages -->
+                    <StackPanel Grid.Row="2" Spacing="2">
+                        <TextBlock Classes="navsection" Text="STUDY" IsVisible="{Binding IsPaneOpen}" />
+                        <Panel>
+                            <Button Classes="nav" Classes.selected="{Binding IsLibrary}" ToolTip.Tip="Library – your question files"
+                                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Library}">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{StaticResource IconFolder}" />
+                                    <TextBlock Classes="navtext" Text="Library" IsVisible="{Binding IsPaneOpen}" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="navbar" IsVisible="{Binding IsLibrary}" />
+                        </Panel>
+                        <Panel>
+                            <Button Classes="nav" Classes.selected="{Binding IsStudy}" ToolTip.Tip="Study – the exam in progress"
+                                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Study}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <PathIcon Data="{StaticResource IconSchool}" />
+                                    <TextBlock Grid.Column="1" Classes="navtext" Text="Study" IsVisible="{Binding IsPaneOpen}" />
+                                    <Border Grid.Column="2" Classes="tag" VerticalAlignment="Center">
+                                        <Border.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="IsPaneOpen" />
+                                                <Binding Path="IsExamInProgress" />
+                                            </MultiBinding>
+                                        </Border.IsVisible>
+                                        <TextBlock Text="In progress" />
+                                    </Border>
+                                </Grid>
+                            </Button>
+                            <Border Classes="navbar" IsVisible="{Binding IsStudy}" />
+                            <Ellipse Classes="navdot" IsVisible="{Binding IsExamInProgress}" />
+                        </Panel>
+                    </StackPanel>
+
+                    <!-- Bottom: Settings and the account -->
+                    <StackPanel Grid.Row="3" Spacing="2" Margin="0,0,0,8">
+                        <Panel>
+                            <Button Classes="nav" Classes.selected="{Binding IsSettings}" ToolTip.Tip="Settings – how you study"
+                                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Settings}">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{StaticResource IconSettings}" />
+                                    <TextBlock Classes="navtext" Text="Settings" IsVisible="{Binding IsPaneOpen}" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="navbar" IsVisible="{Binding IsSettings}" />
+                        </Panel>
+
+                        <Border Classes="divider" Margin="12,6" />
+
+                        <Panel>
+                            <Button Classes="nav" Classes.selected="{Binding IsAccount}" Padding="8"
+                                    ToolTip.Tip="{Binding Session.DisplayName, StringFormat='Account – {0}'}"
+                                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Account}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Panel>
+                                        <Border Classes="avatar" IsVisible="{Binding Session.IsSignedIn}">
+                                            <TextBlock Text="{Binding Session.Initials}" />
+                                        </Border>
+                                        <Border Classes="avatar guest" IsVisible="{Binding Session.IsGuest}">
+                                            <PathIcon Data="{StaticResource IconPerson}" />
+                                        </Border>
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsPaneOpen}">
+                                        <TextBlock Text="{Binding Session.DisplayName}" FontWeight="SemiBold"
+                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" Text="{Binding Session.StatusText}"
+                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <PathIcon Grid.Column="2" Data="{StaticResource IconChevronRight}" Width="16" Height="16"
+                                              Foreground="{DynamicResource TextFillColorTertiaryBrush}" IsVisible="{Binding IsPaneOpen}" />
+                                </Grid>
+                            </Button>
+                            <Border Classes="navbar" IsVisible="{Binding IsAccount}" />
+                        </Panel>
+                    </StackPanel>
+                </Grid>
+            </Border>
         </SplitView.Pane>
 
-        <Panel>
+        <!-- "content" is the container the narrow (phone) styles in AppStyles look at. -->
+        <Panel Container.Name="content" Container.Sizing="Width">
             <Panel IsVisible="{Binding IsLibrary}"><views:LibraryView DataContext="{Binding Home}" /></Panel>
             <Panel IsVisible="{Binding IsSettings}"><views:SettingsView DataContext="{Binding Home}" /></Panel>
+            <Panel IsVisible="{Binding IsAccount}"><views:AccountView DataContext="{Binding Account}" /></Panel>
 
             <!-- Study: the exam or its results -->
             <Panel IsVisible="{Binding IsStudy}">

@@ -6,7 +6,7 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/app-icon.png"
         Title="RepeatRepeatLearn"
-        Width="900" Height="780" MinWidth="360" MinHeight="480"
+        Width="1040" Height="780" MinWidth="360" MinHeight="480"
         WindowStartupLocation="CenterScreen">
     <views:MainView />
 </Window>

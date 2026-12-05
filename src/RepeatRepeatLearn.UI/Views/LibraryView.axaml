@@ -4,58 +4,102 @@
              x:Class="RepeatRepeatLearn.UI.Views.LibraryView"
              x:DataType="vm:HomeViewModel">
     <ScrollViewer>
-        <StackPanel MaxWidth="760" Margin="24,24,24,32" Spacing="16">
+        <StackPanel Classes="page">
 
             <StackPanel Spacing="2">
+                <TextBlock Classes="eyebrow" Text="{Binding Greeting}" />
                 <TextBlock Classes="title" Text="Library" />
                 <TextBlock Classes="muted" Text="Your question files. Open JSON, YAML or XML (XAML); select several to study them together as one pool." />
             </StackPanel>
 
-            <Border Classes="card">
-                <StackPanel Spacing="12">
-                    <WrapPanel ItemSpacing="8" LineSpacing="8">
-                        <Button Classes="accent icon" Command="{Binding OpenFilesCommand}">
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+            <Border Classes="error" IsVisible="{Binding HasError}">
+                <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Nothing loaded yet -->
+            <Border Classes="card" Padding="28,36" IsVisible="{Binding !HasPack}">
+                <StackPanel Spacing="14" HorizontalAlignment="Center" MaxWidth="440">
+                    <Border Classes="bubble large" HorizontalAlignment="Center">
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                    </Border>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="subtitle" TextAlignment="Center" Text="Add your questions" />
+                        <TextBlock Classes="muted" TextAlignment="Center"
+                                   Text="Open one or more question files, or try the demo to see every question type in action." />
+                    </StackPanel>
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8" Margin="0,4,0,0">
+                        <Button Classes="accent big icon" Command="{Binding OpenFilesCommand}">
                             <StackPanel>
                                 <PathIcon Data="{StaticResource IconFolder}" />
                                 <TextBlock Text="Open files…" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="icon" Command="{Binding OpenDemoCommand}">
+                        <Button Classes="big icon" Command="{Binding OpenDemoCommand}">
                             <StackPanel>
                                 <PathIcon Data="{StaticResource IconPlay}" />
                                 <TextBlock Text="Try the demo" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="icon" Command="{Binding ReloadCommand}" IsVisible="{Binding HasPack}"
-                                ToolTip.Tip="Read the same files again, e.g. after they were updated">
-                            <StackPanel>
-                                <PathIcon Data="{StaticResource IconRefresh}" />
-                                <TextBlock Text="Reload" />
-                            </StackPanel>
-                        </Button>
                     </WrapPanel>
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="6" LineSpacing="6">
+                        <Border Classes="tag"><TextBlock Text="JSON" /></Border>
+                        <Border Classes="tag"><TextBlock Text="YAML" /></Border>
+                        <Border Classes="tag"><TextBlock Text="XML" /></Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
 
-                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <!-- What was loaded, and Start -->
+            <Border Classes="card" IsVisible="{Binding HasPack}">
+                <StackPanel Spacing="18">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Classes="bubble packicon" VerticalAlignment="Top">
+                            <PathIcon Data="{StaticResource IconFile}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Classes="packinfo" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding PackTitle}" />
+                            <TextBlock Classes="muted" Text="{Binding PackDescription}" IsVisible="{Binding HasDescription}" />
+                            <TextBlock Classes="caption" Text="{Binding SourceNames, StringFormat='From {0}'}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" VerticalAlignment="Top" Command="{Binding ReloadCommand}"
+                                ToolTip.Tip="Reload – read the same files again, e.g. after they were updated">
+                            <PathIcon Data="{StaticResource IconRefresh}" />
+                        </Button>
+                    </Grid>
 
-                    <Border Classes="error" IsVisible="{Binding HasError}">
-                        <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
-                    </Border>
+                    <UniformGrid Columns="3" ColumnSpacing="10">
+                        <Border Classes="stat">
+                            <StackPanel>
+                                <TextBlock Classes="number" Text="{Binding QuestionCount}" />
+                                <TextBlock Classes="caption" Text="{Binding QuestionCountLabel}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="stat">
+                            <StackPanel>
+                                <TextBlock Classes="number" Text="{Binding TypeCount}" />
+                                <TextBlock Classes="caption" Text="{Binding TypeCountLabel}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="stat">
+                            <StackPanel>
+                                <TextBlock Classes="number" Text="{Binding ExamCount}" />
+                                <TextBlock Classes="caption" Text="{Binding ExamCountLabel}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
 
-                    <TextBlock Classes="muted" IsVisible="{Binding !HasPack}"
-                               Text="No questions loaded yet. Open a file, or try the demo to see every question type." />
-
-                    <!-- What was loaded -->
-                    <StackPanel Spacing="4" IsVisible="{Binding HasPack}">
-                        <Separator Margin="0,4" />
-                        <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding PackTitle}" />
-                        <TextBlock Classes="muted" Text="{Binding PackDescription}" IsVisible="{Binding HasDescription}" />
-                        <TextBlock Margin="0,6,0,0">
-                            <Run FontWeight="SemiBold" Text="{Binding QuestionSummary}" />
-                            <Run Text=" · " />
-                            <Run Text="{Binding TypeSummary}" />
-                        </TextBlock>
-                        <TextBlock Classes="caption" Text="{Binding SourceNames, StringFormat='From {0}'}" />
-                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding TypeCounts}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Classes="tag"><TextBlock Text="{Binding}" /></Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
                     <Border Classes="warning" IsVisible="{Binding HasWarnings}">
                         <Expander HorizontalAlignment="Stretch" Padding="0">
@@ -74,27 +118,44 @@
                             </ItemsControl>
                         </Expander>
                     </Border>
+
+                    <Border Classes="divider" />
+
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="subtitle" Text="Ready to study" />
+                            <TextBlock Classes="muted" Text="{Binding ExamPlan}" />
+                            <TextBlock Classes="caption" Text="{Binding SettingsSummary}" />
+                            <Button Classes="link" Command="{Binding OpenSettingsCommand}" Margin="0,2,0,0">
+                                <TextBlock Text="Change how you study" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                        <Button Classes="accent big icon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding StartCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconPlay}" />
+                                <TextBlock Text="Start" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- Start -->
-            <Border Classes="card" IsVisible="{Binding HasPack}">
-                <StackPanel Spacing="12">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="subtitle" Text="Ready to study" />
-                        <TextBlock Classes="muted" Text="{Binding ExamPlan}" />
-                        <TextBlock Classes="caption" Text="{Binding SettingsSummary}" />
-                        <TextBlock Classes="caption" Text="Change how you study in Settings." />
+            <!-- Open something else -->
+            <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasPack}">
+                <Button Classes="icon" Command="{Binding OpenFilesCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                        <TextBlock Text="Open other files…" />
                     </StackPanel>
-                    <Button Classes="accent big icon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Command="{Binding StartCommand}">
-                        <StackPanel>
-                            <PathIcon Data="{StaticResource IconPlay}" />
-                            <TextBlock Text="Start" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Border>
+                </Button>
+                <Button Classes="icon" Command="{Binding OpenDemoCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconPlay}" />
+                        <TextBlock Text="Try the demo" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

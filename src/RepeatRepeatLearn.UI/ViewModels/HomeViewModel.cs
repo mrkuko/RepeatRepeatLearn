@@ -25,8 +25,15 @@ public sealed partial class HomeViewModel : ViewModelBase
 
     private readonly bool _loaded;
 
-    public HomeViewModel()
+    private readonly UserSession _session;
+
+    public HomeViewModel() : this(new UserSession()) { }
+
+    public HomeViewModel(UserSession session)
     {
+        _session = session;
+        _session.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Greeting));
+
         var saved = SettingsStore.Load();
         ShuffleQuestions = saved.ShuffleQuestions;
         ShuffleOptions = saved.ShuffleOptions;
@@ -62,6 +69,23 @@ public sealed partial class HomeViewModel : ViewModelBase
         HintsEnabled ? "hints on" : "hints off",
         ShowCorrectAnswer ? "answer shown after checking" : "try again before the answer");
 
+    /// <summary>"Good evening, Jane" (just "Good evening" for a guest), shown above the Library.</summary>
+    public string Greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+            var part = hour is >= 5 and < 12 ? "Good morning" : hour is >= 12 and < 18 ? "Good afternoon" : "Good evening";
+            return _session.FirstName is { } name ? $"{part}, {name}" : part;
+        }
+    }
+
+    /// <summary>Raised by "Change settings"; the main view model opens the Settings page.</summary>
+    public event Action? SettingsRequested;
+
+    [RelayCommand]
+    private void OpenSettings() => SettingsRequested?.Invoke();
+
     /// <summary>Raised by "Start"; the main view model opens the exam.</summary>
     public event Action<QuestionPack, StudyOptions>? StartRequested;
 
@@ -72,7 +96,9 @@ public sealed partial class HomeViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPack), nameof(PackTitle), nameof(PackDescription), nameof(HasDescription),
-        nameof(QuestionSummary), nameof(TypeSummary), nameof(SourceNames), nameof(ExamPlan))]
+        nameof(QuestionSummary), nameof(TypeSummary), nameof(SourceNames), nameof(ExamPlan),
+        nameof(QuestionCount), nameof(QuestionCountLabel), nameof(TypeCounts), nameof(TypeCount), nameof(TypeCountLabel),
+        nameof(ExamCount), nameof(ExamCountLabel))]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(ReloadCommand))]
     public partial QuestionPack? Pack { get; set; }
 
@@ -97,28 +123,32 @@ public sealed partial class HomeViewModel : ViewModelBase
 
     public string QuestionSummary => Pack is null ? "" : Count(Pack.Questions.Count, "question");
 
-    public string TypeSummary => Pack is null ? "" : string.Join(" · ",
-        Pack.Questions.GroupBy(q => q.Type).OrderBy(g => g.Key).Select(g => $"{g.Count()} {TypeName(g.Key)}"));
+    public string TypeSummary => string.Join(" · ", TypeCounts);
+
+    /// <summary>E.g. ["4 single choice", "2 flashcard"], one entry per question type in the pack.</summary>
+    public IReadOnlyList<string> TypeCounts => Pack is null ? [] :
+        Pack.Questions.GroupBy(q => q.Type).OrderBy(g => g.Key).Select(g => $"{g.Count()} {TypeName(g.Key)}").ToList();
+
+    // The three numbers on the Library page.
+    public int QuestionCount => Pack?.Questions.Count ?? 0;
+    public string QuestionCountLabel => QuestionCount == 1 ? "question" : "questions";
+    public int TypeCount => Pack?.Questions.Select(q => q.Type).Distinct().Count() ?? 0;
+    public string TypeCountLabel => TypeCount == 1 ? "question type" : "question types";
+    public int ExamCount => QuestionCount == 0 ? 0 : PerExam <= 0 ? 1 : (QuestionCount + PerExam - 1) / PerExam;
+    public string ExamCountLabel => ExamCount == 1 ? "exam" : "exams";
 
     // ---- Study settings ------------------------------------------------------------
 
-    /// <summary>Mixed order; <see cref="InOrder"/> is the other radio button of the pair.</summary>
+    /// <summary>Mixed order; off = the order of the file.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(InOrder))]
     public partial bool ShuffleQuestions { get; set; }
-
-    public bool InOrder
-    {
-        get => !ShuffleQuestions;
-        set => ShuffleQuestions = !value;
-    }
 
     [ObservableProperty]
     public partial bool ShuffleOptions { get; set; }
 
     /// <summary>0 = all questions in one exam. Nullable because the number box may be cleared.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ExamPlan))]
+    [NotifyPropertyChangedFor(nameof(ExamPlan), nameof(ExamCount), nameof(ExamCountLabel))]
     public partial decimal? QuestionsPerExam { get; set; }
 
     [ObservableProperty]
