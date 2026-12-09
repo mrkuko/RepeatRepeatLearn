@@ -6,7 +6,7 @@
              x:DataType="vm:MainViewModel">
     <!-- The app shell: a sidebar on the left, the selected page on the right.
          Sidebar: menu toggle and brand at the top, the study pages under them, and Settings and the
-         account card at the bottom. On narrow windows (phones) it is a slim icon rail that opens over the page. -->
+         account card at the bottom. On narrow windows (phones) it is hidden: swipe right from the left side to roll it out, left to close. -->
     <SplitView Name="Split"
                DisplayMode="CompactInline"
                IsPaneOpen="{Binding IsPaneOpen, Mode=TwoWay}"

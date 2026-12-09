@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\samples\**\*" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\subjects\**\*" LinkBase="subjects" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\FORMAT.md" Link="docs\FORMAT.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\README.md" Link="docs\README.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

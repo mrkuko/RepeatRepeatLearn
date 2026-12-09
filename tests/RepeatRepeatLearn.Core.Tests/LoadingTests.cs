@@ -21,6 +21,26 @@ public class LoadingTests
     }
 
     [Fact]
+    public void Bundled_subjects_load_without_warnings()
+    {
+        // subjects/ is git-ignored (your own packs), so a fresh clone has nothing to check here.
+        var folder = Path.Combine(AppContext.BaseDirectory, "subjects");
+        if (!Directory.Exists(folder))
+            return;
+
+        foreach (var file in Directory.GetFiles(folder).Where(f => PackLoader.FormatFromFileName(f) is not null))
+        {
+            var pack = PackLoader.LoadFile(file);
+            var name = Path.GetFileName(file);
+            Assert.True(pack.Warnings.Count == 0, $"{name}: {string.Join("; ", pack.Warnings)}");
+            Assert.NotEmpty(pack.Questions);
+            Assert.Equal(pack.Questions.Count, pack.Questions.Select(q => q.Id).Distinct().Count());
+            Assert.All(pack.Questions, q => Assert.False(string.IsNullOrWhiteSpace(q.Hint), $"{name} {q.Id} has no hint"));
+            Assert.All(pack.Questions, q => Assert.False(string.IsNullOrWhiteSpace(q.Explanation), $"{name} {q.Id} has no explanation"));
+        }
+    }
+
+    [Fact]
     public void All_three_formats_give_the_same_questions()
     {
         var yaml = PackLoader.LoadFile(Sample("demo.yaml")).Questions;

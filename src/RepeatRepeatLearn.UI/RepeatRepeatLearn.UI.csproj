@@ -10,6 +10,9 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- The demo pack offered on the start page is the one in samples/. -->
     <AvaloniaResource Include="..\..\samples\demo.yaml" Link="Assets\demo.yaml" />
+    <!-- Your own packs in subjects/ (git-ignored) are bundled into the build and listed in Library → Subjects. -->
+    <AvaloniaResource Include="..\..\subjects\*.yaml;..\..\subjects\*.yml;..\..\subjects\*.json;..\..\subjects\*.xml;..\..\subjects\*.xaml"
+                      Link="Assets\Subjects\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

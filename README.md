@@ -16,7 +16,7 @@ open them, and practise in exams. Questions you get wrong come back until they s
 
 - **A proper app layout:** a sidebar with **Library** (your question files) and **Study** (the exam in progress and
   its results) at the top, and **Settings** (how to study) and your **Account** at the bottom. The sidebar collapses
-  to icons, and on a phone-sized window it is a slim rail that opens over the page. Leaving the Study page and coming
+  to icons, and on a phone-sized window it is hidden: swipe right from the left side to roll it out. Leaving the Study page and coming
   back keeps your exam where you left it.
 - **Question files in JSON, YAML or XML/XAML.** One format for all, documented in [docs/FORMAT.md](docs/FORMAT.md).
   Open several files at once to study them as one pool, and press **Reload** after editing a file.
@@ -58,6 +58,10 @@ command line (this is also how "Open with…" works):
 ```bash
 dotnet run --project src/RepeatRepeatLearn.Desktop -- samples/demo.yaml
 ```
+
+To carry your own packs inside the app (handy on a phone), put them in a `subjects/` folder at the repository root.
+Every pack there is built into the app and listed in the Library under **Subjects** (`my-pack-1.yaml` is shown as
+"My Pack 1"). The folder is git-ignored, so your packs stay on your machine.
 
 ### A standalone program
 
@@ -114,6 +118,7 @@ src/
   RepeatRepeatLearn.Android/   Android launcher
 tests/RepeatRepeatLearn.Core.Tests/
 samples/                       Demo pack as YAML, JSON and XML
+subjects/                      Your own packs, bundled into the app (git-ignored)
 docs/FORMAT.md                 Question file reference
 ```
 

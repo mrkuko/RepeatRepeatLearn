@@ -26,6 +26,32 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
         new(Path.GetFileName(path), () => Task.FromResult<Stream>(File.OpenRead(path)));
 
     /// <summary>The demo pack bundled with the app.</summary>
-    public static PackSource Demo { get; } = new("demo.yaml",
-        () => Task.FromResult(AssetLoader.Open(new Uri("avares://RepeatRepeatLearn.UI/Assets/demo.yaml"))));
+    public static PackSource Demo { get; } = Asset("demo.yaml");
+
+    /// <summary>
+    /// Packs bundled from the git-ignored subjects/ folder, offered in the Library with one tap.
+    /// Found at run time, so a build without that folder simply has none. "analytic-math-1.yaml" is shown as "Analytic Math 1".
+    /// </summary>
+    public static IReadOnlyList<Subject> Subjects => _subjects ??= FindSubjects();
+
+    private static List<Subject>? _subjects;
+
+    private static List<Subject> FindSubjects() =>
+        AssetLoader.GetAssets(new Uri("avares://RepeatRepeatLearn.UI/Assets/Subjects/"), null)
+            .Select(uri => Uri.UnescapeDataString(uri.AbsolutePath.Split('/')[^1]))
+            .Where(file => PackLoader.FormatFromFileName(file) is not null)
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .Select(file => new Subject(DisplayName(file), Asset($"Subjects/{file}")))
+            .ToList();
+
+    private static string DisplayName(string file) =>
+        string.Join(' ', Path.GetFileNameWithoutExtension(file)
+            .Split(['-', '_', ' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+
+    private static PackSource Asset(string file) => new(Path.GetFileName(file),
+        () => Task.FromResult(AssetLoader.Open(new Uri($"avares://RepeatRepeatLearn.UI/Assets/{file}"))));
 }
+
+/// <summary>A question pack that ships with the app.</summary>
+public sealed record Subject(string Name, PackSource Source);

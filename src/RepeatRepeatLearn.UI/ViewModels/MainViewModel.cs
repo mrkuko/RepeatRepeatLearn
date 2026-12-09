@@ -52,7 +52,10 @@ public sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsPaneOpen { get; set; } = true;
 
-    /// <summary>Set by the view: on narrow windows the open sidebar covers the page, so it closes after a choice.</summary>
+    /// <summary>
+    /// Set by the view: on narrow windows (phones) the sidebar is hidden until swiped in, covers the page when open,
+    /// and closes after a choice.
+    /// </summary>
     public bool IsPaneOverlay { get; set; }
 
     partial void OnSectionChanged(AppSection value)
@@ -92,6 +95,12 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>System "back" (Android back button, browser back): one step towards the Library.</summary>
     public bool GoBack()
     {
+        if (IsPaneOverlay && IsPaneOpen)
+        {
+            IsPaneOpen = false;
+            return true;
+        }
+
         if (Section == AppSection.Study && StudyPage is QuizViewModel quiz)
         {
             quiz.EndExamCommand.Execute(null);

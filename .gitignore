@@ -460,3 +460,6 @@ Garbage/
 .env
 .env.*
 !.env.example
+
+# Your own study packs: bundled into local builds (Library → Subjects), never committed
+subjects/

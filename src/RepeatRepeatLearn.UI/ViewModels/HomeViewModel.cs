@@ -209,6 +209,14 @@ public sealed partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     private Task OpenDemoAsync() => LoadAsync([PackSource.Demo]);
 
+    /// <summary>The subjects that come with the app.</summary>
+    public IReadOnlyList<Subject> Subjects => PackSource.Subjects;
+
+    public bool HasSubjects => Subjects.Count > 0;
+
+    [RelayCommand]
+    private Task OpenSubjectAsync(Subject subject) => LoadAsync([subject.Source]);
+
     [RelayCommand(CanExecute = nameof(HasPack))]
     private Task ReloadAsync() => LoadAsync(_sources);
 

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:services="using:RepeatRepeatLearn.UI.Services"
              x:Class="RepeatRepeatLearn.UI.Views.LibraryView"
              x:DataType="vm:HomeViewModel">
     <ScrollViewer>
@@ -17,6 +18,30 @@
             <Border Classes="error" IsVisible="{Binding HasError}">
                 <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
             </Border>
+
+            <!-- Your own packs bundled from subjects/: one tap to load -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasSubjects}">
+                <TextBlock Classes="label" Text="SUBJECTS" />
+                <ItemsControl ItemsSource="{Binding Subjects}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="services:Subject">
+                            <Button Classes="big icon"
+                                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenSubjectCommand}"
+                                    CommandParameter="{Binding}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconSchool}" />
+                                    <TextBlock Text="{Binding Name}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
 
             <!-- Nothing loaded yet -->
             <Border Classes="card" Padding="28,36" IsVisible="{Binding !HasPack}">
