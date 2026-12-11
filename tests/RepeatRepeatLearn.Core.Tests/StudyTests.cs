@@ -32,6 +32,29 @@ public class StudyTests
     }
 
     [Fact]
+    public void A_pack_with_shuffle_false_keeps_its_order_even_when_mixing_is_on()
+    {
+        var pack = PackLoader.Parse("""
+            title: Glossary
+            shuffle: false
+            questions:
+              - {id: a, question: first, answer: "1"}
+              - {id: b, question: second, answer: "2"}
+              - {id: c, question: third, answer: "3"}
+            """, "glossary.yaml");
+        Assert.True(pack.KeepOrder);
+        Assert.False(PackLoader.Parse("questions: [{question: q, answer: a}]", "t.yaml").KeepOrder);
+
+        var options = new StudyOptions { ShuffleQuestions = true, QuestionsPerExam = 0 };
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var course = new StudyCourse(pack, options, new Random(seed));
+            Assert.Equal(["a", "b", "c"], Ids(course.Current));
+            Assert.Equal(["a", "b", "c"], Ids(course.RepeatExam()));
+        }
+    }
+
+    [Fact]
     public void Zero_questions_per_exam_means_the_whole_pool()
     {
         var course = new StudyCourse(Numbers(7), new StudyOptions { QuestionsPerExam = 0 });

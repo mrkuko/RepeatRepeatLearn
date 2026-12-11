@@ -14,6 +14,7 @@ Edit a file while the app is open and press **Reload** to pick up the changes.
 | `title`       | no       | Shown in the Library.  Default: file name.   |
 | `description` | no       | A sentence or two about the pack.             |
 | `questions`   | **yes**  | The list of questions.                        |
+| `shuffle`     | no       | `false`: always study the questions in file order, even when mixing is on (e.g. a glossary where every term builds on the ones before it). |
 
 A file may also be just a list of questions (no title or description).
 

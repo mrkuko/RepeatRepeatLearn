@@ -45,6 +45,9 @@ public sealed class StudyCourse
 
     public Exam Current { get; private set; }
 
+    /// <summary>The study setting, unless the pack asks to keep its own order.</summary>
+    private bool ShuffleQuestions => Options.ShuffleQuestions && !Pack.KeepOrder;
+
     /// <summary>Whether another unseen slice of the pool remains in this round.</summary>
     public bool HasNextExam => ExamIndex + 1 < ExamCount;
 
@@ -76,7 +79,7 @@ public sealed class StudyCourse
     {
         Round++;
         ExamIndex = 0;
-        _pool = Options.ShuffleQuestions ? Shuffled(Pack.Questions) : [.. Pack.Questions];
+        _pool = ShuffleQuestions ? Shuffled(Pack.Questions) : [.. Pack.Questions];
     }
 
     private Exam BuildSliceExam()
@@ -98,7 +101,7 @@ public sealed class StudyCourse
 
     private Exam BuildExam(string title, IReadOnlyList<Question> questions)
     {
-        var order = Options.ShuffleQuestions ? Shuffled(questions) : [.. questions];
+        var order = ShuffleQuestions ? Shuffled(questions) : [.. questions];
         return new Exam(title, order.Select(CreateItem).ToList());
     }
 

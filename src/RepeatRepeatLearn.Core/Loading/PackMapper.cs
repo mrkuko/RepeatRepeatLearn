@@ -35,6 +35,7 @@ internal sealed class PackMapper(string sourceName)
         var fallbackTitle = Path.GetFileNameWithoutExtension(sourceName);
         string title = fallbackTitle;
         string? description = null;
+        var keepOrder = false;
         object? questionsNode;
 
         switch (root)
@@ -45,6 +46,7 @@ internal sealed class PackMapper(string sourceName)
             case Dictionary<string, object?> obj:
                 title = Str(obj, TitleKeys, "the pack") ?? fallbackTitle;
                 description = Str(obj, DescriptionKeys, "the pack");
+                keepOrder = Bool(obj, ShuffleKeys) == false;
                 questionsNode = Get(obj, QuestionListKeys);
                 if (questionsNode is null)
                     throw new FormatException("No questions found: the file needs a 'questions' list.");
@@ -99,6 +101,7 @@ internal sealed class PackMapper(string sourceName)
             Title = title,
             Description = description,
             Questions = questions,
+            KeepOrder = keepOrder,
             Warnings = _warnings.Select(w => $"{sourceName}: {w}").ToList(),
         };
     }

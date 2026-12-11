@@ -64,7 +64,7 @@ public sealed partial class HomeViewModel : ViewModelBase
 
     /// <summary>One line for the Library page, e.g. "Mixed order · 10 questions per exam · hints on".</summary>
     public string SettingsSummary => string.Join(" · ",
-        ShuffleQuestions ? "Mixed order" : "In file order",
+        Pack?.KeepOrder == true ? "In file order (set by this pack)" : ShuffleQuestions ? "Mixed order" : "In file order",
         PerExam <= 0 ? "all questions in one exam" : $"{Count(PerExam, "question")} per exam",
         HintsEnabled ? "hints on" : "hints off",
         ShowCorrectAnswer ? "answer shown after checking" : "try again before the answer");
@@ -98,7 +98,7 @@ public sealed partial class HomeViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(HasPack), nameof(PackTitle), nameof(PackDescription), nameof(HasDescription),
         nameof(QuestionSummary), nameof(TypeSummary), nameof(SourceNames), nameof(ExamPlan),
         nameof(QuestionCount), nameof(QuestionCountLabel), nameof(TypeCounts), nameof(TypeCount), nameof(TypeCountLabel),
-        nameof(ExamCount), nameof(ExamCountLabel))]
+        nameof(ExamCount), nameof(ExamCountLabel), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(ReloadCommand))]
     public partial QuestionPack? Pack { get; set; }
 

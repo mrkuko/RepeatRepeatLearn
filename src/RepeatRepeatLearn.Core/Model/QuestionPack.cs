@@ -10,6 +10,12 @@ public sealed class QuestionPack
     public required IReadOnlyList<Question> Questions { get; init; }
 
     /// <summary>
+    /// The pack's own "shuffle: false": its questions are always studied in file order, whatever the
+    /// study setting says (e.g. a glossary where every term builds on the ones before it).
+    /// </summary>
+    public bool KeepOrder { get; init; }
+
+    /// <summary>
     /// Problems that did not stop loading, such as a broken question that was skipped.
     /// Shown to the user so the file's author can fix them.
     /// </summary>
@@ -45,6 +51,7 @@ public sealed class QuestionPack
             Title = string.Join(" + ", packs.Select(p => p.Title)),
             Description = string.Join("\n\n", packs.Select(p => p.Description).Where(d => !string.IsNullOrWhiteSpace(d))),
             Questions = questions,
+            KeepOrder = packs.All(p => p.KeepOrder),
             Warnings = packs.SelectMany(p => p.Warnings).ToList(),
         };
     }
