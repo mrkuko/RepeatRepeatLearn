@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
              xmlns:services="using:RepeatRepeatLearn.UI.Services"
+             xmlns:model="using:RepeatRepeatLearn.Core.Model"
              x:Class="RepeatRepeatLearn.UI.Views.LibraryView"
              x:DataType="vm:HomeViewModel">
     <ScrollViewer>
@@ -163,6 +164,26 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
+
+                    <!-- Read the whole pack as a list: every question with its answer and explanation -->
+                    <Border Classes="divider" />
+                    <Expander HorizontalAlignment="Stretch" Padding="0">
+                        <Expander.Header>
+                            <TextBlock Text="Read all – questions and answers" FontWeight="SemiBold" />
+                        </Expander.Header>
+                        <ItemsControl ItemsSource="{Binding Pack.Questions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="model:Question">
+                                    <StackPanel Spacing="4" Margin="0,10">
+                                        <SelectableTextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <SelectableTextBlock Text="{Binding CorrectAnswerText}" TextWrapping="Wrap" />
+                                        <SelectableTextBlock Classes="muted" Text="{Binding Explanation}" TextWrapping="Wrap" FontSize="13"
+                                                             IsVisible="{Binding Explanation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
                 </StackPanel>
             </Border>
 

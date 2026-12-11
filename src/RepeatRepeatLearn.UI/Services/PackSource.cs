@@ -40,9 +40,13 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
         AssetLoader.GetAssets(new Uri("avares://RepeatRepeatLearn.UI/Assets/Subjects/"), null)
             .Select(uri => Uri.UnescapeDataString(uri.AbsolutePath.Split('/')[^1]))
             .Where(file => PackLoader.FormatFromFileName(file) is not null)
-            .Order(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(NaturalKey, StringComparer.OrdinalIgnoreCase)
             .Select(file => new Subject(DisplayName(file), Asset($"Subjects/{file}")))
             .ToList();
+
+    /// <summary>Sorts "pack-2" before "pack-10" by padding every run of digits.</summary>
+    private static string NaturalKey(string file) =>
+        System.Text.RegularExpressions.Regex.Replace(file, @"\d+", m => m.Value.PadLeft(10, '0'));
 
     private static string DisplayName(string file) =>
         string.Join(' ', Path.GetFileNameWithoutExtension(file)
