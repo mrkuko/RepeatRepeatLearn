@@ -13,12 +13,16 @@ public sealed partial class QuizViewModel : ViewModelBase
     private readonly Action<Exam> _finished;
     private readonly Func<Question, NotesTarget?>? _notesFor;
     private readonly Action<NotesTarget>? _readNotes;
+    private readonly Action<ExamItem>? _answered;
+    private readonly HashSet<ExamItem> _reported = [];
 
     /// <param name="notesFor">Where the notes explain a question (exams started from a subject); null: no "Read in notes".</param>
     /// <param name="readNotes">Opens the notes at that place.</param>
+    /// <param name="answered">Called once per question, when its first answer decided the outcome (for learning progress).</param>
     public QuizViewModel(Exam exam, StudyOptions options, string packTitle, Action<Exam> finished,
-        Func<Question, NotesTarget?>? notesFor = null, Action<NotesTarget>? readNotes = null)
+        Func<Question, NotesTarget?>? notesFor = null, Action<NotesTarget>? readNotes = null, Action<ExamItem>? answered = null)
     {
+        _answered = answered;
         _exam = exam;
         _options = options;
         _finished = finished;
@@ -108,7 +112,13 @@ public sealed partial class QuizViewModel : ViewModelBase
                 OnPropertyChanged(nameof(CanReadNotes));
             }
         };
-        question.Answered += (_, _) => OnPropertyChanged(nameof(ScoreText));
+        question.Answered += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ScoreText));
+            // Only the first answer counts: "Try again" after a wrong one does not make the question known.
+            if (question.Item.IsAnswered && _reported.Add(question.Item))
+                _answered?.Invoke(question.Item);
+        };
         return question;
     }
 }

@@ -17,6 +17,16 @@ public partial class TopicView : UserControl
     {
         InitializeComponent();
         Notes.OpenImage = path => _topic?.OpenNotesFile(path);
+        Scroller.ScrollChanged += (_, _) => CheckNotesRead();
+    }
+
+    /// <summary>The notes count as read once their end has been on screen.</summary>
+    private void CheckNotesRead()
+    {
+        if (_topic is not { HasNotes: true } topic || topic.NotesRead || !Notes.IsVisible)
+            return;
+        if (Notes.TranslatePoint(new Point(0, Notes.Bounds.Height), Scroller) is { } end && end.Y <= Scroller.Bounds.Height + 4)
+            topic.MarkNotesRead();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -36,9 +46,9 @@ public partial class TopicView : UserControl
         {
             if (!ReferenceEquals(topic, _topic))
                 return;
-            if (topic.Anchor is { } anchor && Notes.ScrollTo(anchor))
-                return;
-            Scroller.Offset = new Vector(0, ScrollPositions.GetValueOrDefault(topic.Key));
+            if (topic.Anchor is not { } anchor || !Notes.ScrollTo(anchor))
+                Scroller.Offset = new Vector(0, ScrollPositions.GetValueOrDefault(topic.Key));
+            CheckNotesRead(); // short notes are read as soon as they are shown
         }, DispatcherPriority.Background);
     }
 

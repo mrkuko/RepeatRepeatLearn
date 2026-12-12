@@ -70,7 +70,7 @@ public static class SubjectLoader
         var prefix = folder.Length == 0 ? "" : folder + "/";
         id ??= folder.Length == 0 ? "subject" : folder.Split('/')[^1];
 
-        var context = new Context(files, prefix, cancellationToken);
+        var context = new Context(files, prefix, id, cancellationToken);
         var paths = files.Paths.Where(p => p.StartsWith(prefix, StringComparison.Ordinal)).Select(p => p[prefix.Length..]).ToList();
         var (subfolders, topFiles) = Split(paths);
 
@@ -270,9 +270,22 @@ public static class SubjectLoader
     }
 
     /// <summary>What loading one subject needs everywhere: the files, where the subject is, and its warnings.</summary>
-    private sealed class Context(ISubjectFiles files, string prefix, CancellationToken cancellationToken)
+    private sealed class Context(ISubjectFiles files, string prefix, string subjectId, CancellationToken cancellationToken)
     {
         public List<string> Warnings { get; } = [];
+
+        /// <summary>
+        /// Progress keys that name the subject and the path inside it ("analytic-math/01-intro/quiz.yaml#q3"), whether the
+        /// subject is a folder among others or opened on its own, so two subjects never share a key.
+        /// </summary>
+        private QuestionPack WithProgressKeys(QuestionPack pack, string path) => new()
+        {
+            Title = pack.Title,
+            Description = pack.Description,
+            KeepOrder = pack.KeepOrder,
+            Warnings = pack.Warnings,
+            Questions = pack.Questions.Select(q => q with { Key = $"{subjectId}/{path}#{q.Id}" }).ToList(),
+        };
 
         /// <summary>A path inside the subject as shown in warnings, e.g. "analytic-math/01-intro/quiz.yaml".</summary>
         public string Source(string path) => prefix + path;
@@ -311,7 +324,11 @@ public static class SubjectLoader
             {
                 var pack = PackLoader.Parse(await ReadAsync(path).ConfigureAwait(false), Source(path));
                 Warnings.AddRange(pack.Warnings);
-                return QuizFrom(pack, path);
+                // Progress is kept by id: a made-up id ("quiz#3") moves to another question when questions are added.
+                if (pack.Questions.Count(q => q.HasGeneratedId) is var missing and > 0)
+                    Warnings.Add($"{Source(path)}: {(missing == 1 ? "1 question has" : $"{missing} questions have")} no 'id'; " +
+                        "give every question one so its progress is kept when questions are added or moved.");
+                return QuizFrom(WithProgressKeys(pack, path), path);
             }
             catch (PackLoadException ex)
             {

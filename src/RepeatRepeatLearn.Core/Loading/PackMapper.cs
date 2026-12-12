@@ -83,7 +83,7 @@ internal sealed class PackMapper(string sourceName)
                     ids.Add(unique);
                     q = q with { Id = unique };
                 }
-                questions.Add(q);
+                questions.Add(q with { Key = $"{sourceName}#{q.Id}", HasGeneratedId = id is null });
             }
             catch (FormatException ex)
             {

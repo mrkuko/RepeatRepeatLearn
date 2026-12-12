@@ -72,6 +72,19 @@ public sealed record Question
     /// <summary>Name of the file the question came from.</summary>
     public string Source { get; init; } = "";
 
+    /// <summary>True when the file gave no <c>id</c> and one was made up from the question's position.</summary>
+    public bool HasGeneratedId { get; init; }
+
+    /// <summary>
+    /// Identifies the question for learning progress: its file and its id as loaded ("course/01-intro/quiz.yaml#q3").
+    /// Stays the same when packs are merged (a final exam) even if <see cref="Id"/> has to change there.
+    /// </summary>
+    public string Key
+    {
+        get => field ?? $"{Source}#{Id}";
+        init;
+    }
+
     /// <summary>The correct answer as one human-readable string.</summary>
     public string CorrectAnswerText => Type switch
     {

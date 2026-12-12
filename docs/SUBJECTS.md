@@ -1,7 +1,7 @@
 # Subject format
 
 > **Work in progress.** The app shows the subjects bundled from `subjects/` (see the README) and the demo subject
-> (Library → **Demo subject**). Opening a subject folder from disk and keeping track of progress are not there yet.
+> (Library → **Demo subject**). Opening a subject folder from disk is not there yet.
 
 A **subject** is a course, for example one university subject. It is a folder split into **topics**. Every topic
 can have **learning notes** (Markdown) and any number of **quizzes**. A quiz is an ordinary question file
@@ -127,6 +127,16 @@ as in YAML. In XML, repeat `<topic>` and `<quiz>`:
   <topic folder="02-descriptive-statistics" title="Popisná štatistika" />
 </subject>
 ```
+
+## Progress
+
+The app remembers every answer and brings questions back for review on the right day (spaced repetition): soon after
+a mistake, later and later while you keep knowing them. The subject page shows how much you have mastered, offers
+**Review** for the questions due today and **Weak spots** for the ones you get wrong most, and can reset the progress.
+
+Progress is kept by the question's file and `id`, so **give every question an `id`**: without one it is numbered by its
+position, and adding a question in the middle would hand its progress to another question. The Library reports quiz
+files with questions that have no id.
 
 ## When something is wrong
 

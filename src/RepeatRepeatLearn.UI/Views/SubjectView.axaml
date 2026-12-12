@@ -39,6 +39,33 @@
                 </Expander>
             </Border>
 
+            <!-- Progress, review and weak spots -->
+            <Border Classes="card" IsVisible="{Binding HasQuestions}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="subtitle" Text="Your progress" />
+                        <ProgressBar Value="{Binding MasteredPercent}" Maximum="100" MinHeight="8" />
+                        <TextBlock Classes="muted" Text="{Binding ProgressText}" />
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding ReviewNote}" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Button Classes="accent big icon" Command="{Binding ReviewCommand}" IsVisible="{Binding CanReview}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconReplay}" />
+                                <TextBlock Text="{Binding ReviewLabel}" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="big icon" Command="{Binding WeakSpotsCommand}" IsVisible="{Binding CanStudyWeakSpots}"
+                                ToolTip.Tip="The questions you got wrong most often">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconWarning}" />
+                                <TextBlock Text="{Binding WeakSpotsLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <TextBlock Classes="section" Text="Topics" />
             <ItemsControl ItemsSource="{Binding Topics}">
                 <ItemsControl.ItemsPanel>
@@ -56,6 +83,10 @@
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <TextBlock Classes="muted" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
                                     <TextBlock Classes="caption" Text="{Binding Detail}" />
+                                    <StackPanel IsVisible="{Binding HasProgress}" Margin="0,4,0,0" Spacing="3">
+                                        <ProgressBar Value="{Binding MasteredPercent}" Maximum="100" />
+                                        <TextBlock Classes="caption" Text="{Binding ProgressText}" />
+                                    </StackPanel>
                                 </StackPanel>
                                 <PathIcon Grid.Column="2" Data="{StaticResource IconChevronRight}"
                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
@@ -79,6 +110,27 @@
                     </Button>
                 </Grid>
             </Border>
+
+            <!-- Reset: asks first -->
+            <StackPanel IsVisible="{Binding HasQuestions}">
+                <Button Classes="link" Command="{Binding AskResetCommand}" IsVisible="{Binding !IsConfirmingReset}" HorizontalAlignment="Left">
+                    <TextBlock Text="Reset progress of this subject…" FontSize="12" />
+                </Button>
+                <Border Classes="warning" IsVisible="{Binding IsConfirmingReset}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Forget everything you answered in this subject? Review dates and mastered questions start from zero." />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="icon" Command="{Binding ConfirmResetCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconRefresh}" />
+                                    <TextBlock Text="Reset progress" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CancelResetCommand}" Content="Cancel" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

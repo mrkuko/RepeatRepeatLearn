@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RepeatRepeatLearn.Core.Model;
+using RepeatRepeatLearn.Core.Progress;
 using RepeatRepeatLearn.Core.Study;
 using RepeatRepeatLearn.UI.Services;
 
@@ -22,7 +23,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        Home = new HomeViewModel(Session);
+        Progress = ProgressStore.Load();
+        Progress.Changed += RefreshProgress;
+        Home = new HomeViewModel(Session, Progress);
         Home.StartRequested += (pack, options) => StartCourse(pack, options);
         Home.SettingsRequested += () => Navigate(AppSection.Settings);
         Home.SubjectRequested += OpenSubject;
@@ -32,6 +35,25 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Signing in and out (Supabase).</summary>
     public AuthService Auth { get; }
+
+    /// <summary>What the learner knows: answers are recorded as they are given, and saved.</summary>
+    public ProgressStore Progress { get; }
+
+    /// <summary>The numbers on the Library and on an open subject or topic follow the progress.</summary>
+    private void RefreshProgress()
+    {
+        Home.RefreshProgress();
+        (LibraryPage as IProgressPage)?.RefreshProgress();
+    }
+
+    /// <summary>Records the first answer of a question in the progress (spaced repetition).</summary>
+    private void Record(ExamItem item)
+    {
+        if (item.Outcome is Outcome.Unanswered)
+            return;
+        Progress.Book.Record(item.Question, correct: item.Outcome == Outcome.Correct);
+        Progress.Save();
+    }
 
     /// <summary>At start-up: sign back in whoever was signed in last time, and read the bundled subjects.</summary>
     public Task StartAsync() => Task.WhenAll(Auth.RestoreAsync(), Home.LoadSubjectsAsync());
@@ -100,20 +122,33 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public bool IsLibraryHome => LibraryPage is null;
 
+    /// <summary>A page shown again (e.g. after an exam) shows the current progress.</summary>
+    partial void OnLibraryPageChanged(ViewModelBase? value) => (value as IProgressPage)?.RefreshProgress();
+
     private void OpenSubject(Subject subject)
     {
-        LibraryPage = new SubjectViewModel(subject,
+        LibraryPage = new SubjectViewModel(subject, Progress,
             openTopic: index => OpenTopic(subject, index),
             startFinalExam: () => StartFinalExam(subject),
+            startSelection: (questions, what) => StartSelection(subject, questions, what),
             back: () => LibraryPage = null);
         Section = AppSection.Library;
+    }
+
+    /// <summary>Review or weak spots of a subject: an exam of just these questions.</summary>
+    private void StartSelection(Subject subject, IReadOnlyList<Question> questions, string what)
+    {
+        if (questions.Count == 0)
+            return;
+        var pack = new QuestionPack { Title = $"{subject.Title} › {what}", Questions = questions };
+        StartCourse(pack, Home.CurrentOptions, pack.Title, "Back to subject", subject);
     }
 
     /// <param name="anchor">A heading of the notes to scroll to.</param>
     private void OpenTopic(Subject subject, int index, string? anchor = null)
     {
         var topic = subject.Topics[index];
-        LibraryPage = new TopicViewModel(subject, index,
+        LibraryPage = new TopicViewModel(subject, index, Progress,
             openTopic: i => OpenTopic(subject, i),
             startQuiz: quiz => StartCourse(quiz.Pack, Home.CurrentOptions, $"{topic.Title} › {quiz.Title}", "Back to topic", subject),
             back: () => OpenSubject(subject),
@@ -206,7 +241,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void ShowExam(Exam exam) =>
         StudyPage = new QuizViewModel(exam, _course!.Options, _studyTitle ?? _course.Pack.Title, ShowResults,
-            _studySubject is { } subject ? subject.NotesFor : null, ReadNotes);
+            _studySubject is { } subject ? subject.NotesFor : null, ReadNotes, Record);
 
     private void ShowResults(Exam exam) =>
         StudyPage = new ResultsViewModel(_course!, exam, ShowExam, LeaveStudy, _studyTitle, _studyHomeLabel);

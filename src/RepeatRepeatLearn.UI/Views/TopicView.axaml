@@ -19,6 +19,11 @@
                 <TextBlock Classes="eyebrow" Text="{Binding Position}" />
                 <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
                 <TextBlock Classes="muted" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasProgressText}" Margin="0,6,0,0">
+                    <ProgressBar Width="120" Value="{Binding MasteredPercent}" Maximum="100" VerticalAlignment="Center"
+                                 IsVisible="{Binding HasQuizzes}" Margin="0,0,10,0" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding ProgressText}" VerticalAlignment="Center" />
+                </Grid>
             </StackPanel>
 
             <Border Classes="card" IsVisible="{Binding IsEmpty}">
@@ -81,6 +86,27 @@
                         <TextBlock Text="Practise this topic" FontWeight="SemiBold" />
                     </StackPanel>
                 </Button>
+            </StackPanel>
+
+            <!-- Reset: asks first -->
+            <StackPanel IsVisible="{Binding HasAnyProgress}">
+                <Button Classes="link" Command="{Binding AskResetCommand}" IsVisible="{Binding !IsConfirmingReset}" HorizontalAlignment="Left">
+                    <TextBlock Text="Reset progress of this topic…" FontSize="12" />
+                </Button>
+                <Border Classes="warning" IsVisible="{Binding IsConfirmingReset}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Forget everything you answered in this topic, and that you read its notes?" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="icon" Command="{Binding ConfirmResetCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconRefresh}" />
+                                    <TextBlock Text="Reset progress" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CancelResetCommand}" Content="Cancel" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Previous / next topic -->

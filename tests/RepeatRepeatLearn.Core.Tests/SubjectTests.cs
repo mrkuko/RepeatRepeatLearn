@@ -44,6 +44,12 @@ public partial class SubjectTests
         Assert.Equal(["Flashcards", "Quick check"], water.Quizzes.Select(q => q.Title));
         Assert.Equal(["flashcards", "check"], water.Quizzes.Select(q => q.Id));
 
+        // Progress keys name the subject, also when it is loaded from its own folder.
+        Assert.Equal("demo-subject/02-water/flashcards.yaml#boiling", water.Quizzes[0].Pack.Questions[0].Key);
+        var alone = await SubjectLoader.LoadSubjectAsync(new FolderSubjectFiles(Base(Path.Combine("samples", "demo-subject"))),
+            id: "demo-subject", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(subject.Questions.Select(q => q.Key), alone.Questions.Select(q => q.Key));
+
         Assert.True(subject.OffersFinalExam);
         var final = subject.BuildFinalExam();
         Assert.NotNull(final);
@@ -67,7 +73,9 @@ public partial class SubjectTests
             ["readme.txt"] = "not content",
         });
 
-        Assert.Empty(subject.Warnings);
+        // The only problem: a question without an id, whose progress could not be kept reliably.
+        Assert.Equal(["1-first/a-quiz.json: 1 question has no 'id'; give every question one so its progress is kept when questions are added or moved."],
+            subject.Warnings);
         Assert.Equal("Test", subject.Title);
         // "2" before "10"; "images" has no notes or quizzes, so it is not a topic.
         Assert.Equal(["1-first", "2-second", "10-last", "extra"], subject.Topics.Select(t => t.Id));

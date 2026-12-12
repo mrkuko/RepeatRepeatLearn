@@ -166,6 +166,28 @@
                                 <TextBlock Text="Change how you study" FontSize="12" />
                             </Button>
                         </StackPanel>
+
+                        <!-- What you know of these questions, and what to repeat -->
+                        <StackPanel Spacing="6" IsVisible="{Binding HasPackProgress}">
+                            <ProgressBar Value="{Binding PackMasteredPercent}" Maximum="100" />
+                            <TextBlock Classes="caption" Text="{Binding PackProgressText}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                <Button Classes="icon" Command="{Binding ReviewPackCommand}" IsVisible="{Binding CanReviewPack}"
+                                        ToolTip.Tip="Questions whose review day has come">
+                                    <StackPanel>
+                                        <PathIcon Data="{StaticResource IconReplay}" />
+                                        <TextBlock Text="{Binding ReviewPackLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="icon" Command="{Binding PackWeakSpotsCommand}" IsVisible="{Binding CanStudyPackWeakSpots}"
+                                        ToolTip.Tip="The questions you got wrong most often">
+                                    <StackPanel>
+                                        <PathIcon Data="{StaticResource IconWarning}" />
+                                        <TextBlock Text="{Binding PackWeakSpotsLabel}" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
                         <Button Classes="accent big icon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding StartCommand}">
                             <StackPanel>

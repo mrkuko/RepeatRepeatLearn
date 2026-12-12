@@ -32,6 +32,12 @@ public sealed class Subject
 
     public IEnumerable<Quiz> AllQuizzes => Topics.SelectMany(t => t.Quizzes);
 
+    /// <summary>Every question of every topic.</summary>
+    public IEnumerable<Question> Questions => Topics.SelectMany(t => t.Questions);
+
+    /// <summary>"subjectId/topicId": identifies a topic for its progress.</summary>
+    public string KeyOf(Topic topic) => $"{Id}/{topic.Id}";
+
     /// <summary>Where the subject's files are (for pictures in the notes); null for a subject made from a single pack.</summary>
     public ISubjectFiles? Files { get; init; }
 
@@ -119,6 +125,9 @@ public sealed class Topic
     public TopicNotes? Notes { get; init; }
 
     public IReadOnlyList<Quiz> Quizzes { get; init; } = [];
+
+    /// <summary>Every question of the topic's quizzes.</summary>
+    public IEnumerable<Question> Questions => Quizzes.SelectMany(q => q.Pack.Questions);
 }
 
 /// <summary>A topic's notes as Markdown.</summary>

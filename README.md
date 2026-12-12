@@ -31,6 +31,9 @@ open them, and practise in exams. Questions you get wrong come back until they s
   - **Show the correct answer right after checking**: an option. When it is off, a wrong answer can be tried again first.
 - **At the end:** score, every question with your answer and the correct one, and then **Repeat mistakes**,
   **Repeat exam**, **Next exam** or back to the Library.
+- **Remembers what you know.** Every answer is saved; questions come back for review on the right day (spaced
+  repetition): soon after a mistake, later and later while you know them. **Review** the questions due today, practise
+  your **weak spots**, and see how much of a pack or subject you have mastered.
 - Light and dark theme (follows the system), keyboard shortcuts (Enter = check / next, 1–9 = pick an option),
   settings saved automatically as you change them.
 

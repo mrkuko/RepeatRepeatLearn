@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RepeatRepeatLearn.Core.Loading;
 using RepeatRepeatLearn.Core.Model;
+using RepeatRepeatLearn.Core.Progress;
 using RepeatRepeatLearn.Core.Study;
 using RepeatRepeatLearn.UI.Services;
 
@@ -27,11 +28,15 @@ public sealed partial class HomeViewModel : ViewModelBase
 
     private readonly UserSession _session;
 
+    /// <summary>Learning progress; null in the designer (no progress shown).</summary>
+    private readonly ProgressStore? _progress;
+
     public HomeViewModel() : this(new UserSession()) { }
 
-    public HomeViewModel(UserSession session)
+    public HomeViewModel(UserSession session, ProgressStore? progress = null)
     {
         _session = session;
+        _progress = progress;
         _session.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Greeting));
 
         var saved = SettingsStore.Load();
@@ -105,6 +110,62 @@ public sealed partial class HomeViewModel : ViewModelBase
         nameof(ExamCount), nameof(ExamCountLabel), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(ReloadCommand))]
     public partial QuestionPack? Pack { get; set; }
+
+    partial void OnPackChanged(QuestionPack? value) => RefreshProgress();
+
+    // ---- Progress of the loaded pack ----------------------------------------------------------
+
+    private ProgressSummary PackProgress => _progress is not null && Pack is not null
+        ? _progress.Book.Summarize(Pack.Questions)
+        : default;
+
+    public bool HasPackProgress => _progress is not null && Pack is not null;
+
+    /// <summary>E.g. "35 % mastered · 20 of 43 answered · 5 due today".</summary>
+    public string PackProgressText => Texts.ProgressLine(PackProgress);
+
+    public double PackMasteredPercent => PackProgress.MasteredShare * 100;
+
+    public bool CanReviewPack => PackProgress.Due > 0;
+    public string ReviewPackLabel => PackProgress.Due == 1 ? "Review 1 due question" : $"Review {PackProgress.Due} due questions";
+
+    private IReadOnlyList<Question> PackWeakSpotQuestions => _progress is not null && Pack is not null
+        ? _progress.Book.WeakSpots(Pack.Questions, SubjectViewModel.WeakSpotsSize)
+        : [];
+
+    public bool CanStudyPackWeakSpots => PackWeakSpotQuestions.Count > 0;
+    public string PackWeakSpotsLabel => $"Weak spots ({PackWeakSpotQuestions.Count})";
+
+    /// <summary>The numbers in the Library follow the progress (called after every recorded answer).</summary>
+    public void RefreshProgress()
+    {
+        foreach (var name in new[] { nameof(HasPackProgress), nameof(PackProgressText), nameof(PackMasteredPercent), nameof(CanReviewPack),
+                     nameof(ReviewPackLabel), nameof(CanStudyPackWeakSpots), nameof(PackWeakSpotsLabel) })
+            OnPropertyChanged(name);
+        ReviewPackCommand.NotifyCanExecuteChanged();
+        PackWeakSpotsCommand.NotifyCanExecuteChanged();
+        foreach (var entry in Subjects)
+            entry.RefreshProgress();
+    }
+
+    /// <summary>The loaded pack's questions that are due today, as an exam.</summary>
+    [RelayCommand(CanExecute = nameof(CanReviewPack))]
+    private void ReviewPack()
+    {
+        if (_progress is not null && Pack is not null)
+            StartSelection(_progress.Book.DueQuestions(Pack.Questions), "Review");
+    }
+
+    /// <summary>The loaded pack's questions answered wrong most often, as an exam.</summary>
+    [RelayCommand(CanExecute = nameof(CanStudyPackWeakSpots))]
+    private void PackWeakSpots() => StartSelection(PackWeakSpotQuestions, "Weak spots");
+
+    private void StartSelection(IReadOnlyList<Question> questions, string what)
+    {
+        if (Pack is null || questions.Count == 0)
+            return;
+        StartRequested?.Invoke(new QuestionPack { Title = $"{Pack.Title} › {what}", Questions = questions }, CurrentOptions);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -255,7 +316,7 @@ public sealed partial class HomeViewModel : ViewModelBase
             {
                 var subject = await SubjectLoader.LoadSubjectAsync(files, folder);
                 if (subject.Topics.Count > 0)
-                    entries.Add((folder, LibraryEntry.For(subject)));
+                    entries.Add((folder, LibraryEntry.For(subject, _progress?.Book)));
             }
             entries.AddRange(PackSource.Subjects.Select(p => (p.Source.Name, LibraryEntry.For(p))));
 
