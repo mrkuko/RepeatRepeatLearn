@@ -66,7 +66,7 @@
                 <Button Classes="big icon" Command="{Binding HomeCommand}" ToolTip.Tip="Leave the results and choose other questions">
                     <StackPanel>
                         <PathIcon Data="{StaticResource IconFolder}" />
-                        <TextBlock Text="Back to Library" />
+                        <TextBlock Text="{Binding HomeLabel}" />
                     </StackPanel>
                 </Button>
             </WrapPanel>

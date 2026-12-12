@@ -28,6 +28,8 @@
     <Application.DataTemplates>
         <DataTemplate DataType="vm:QuizViewModel"><views:QuizView /></DataTemplate>
         <DataTemplate DataType="vm:ResultsViewModel"><views:ResultsView /></DataTemplate>
+        <DataTemplate DataType="vm:SubjectViewModel"><views:SubjectView /></DataTemplate>
+        <DataTemplate DataType="vm:TopicViewModel"><views:TopicView /></DataTemplate>
     </Application.DataTemplates>
 
     <Application.Styles>

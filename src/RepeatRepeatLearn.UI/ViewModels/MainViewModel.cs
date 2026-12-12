@@ -14,11 +14,17 @@ public sealed partial class MainViewModel : ViewModelBase
 {
     private StudyCourse? _course;
 
+    /// <summary>How the Study page refers to the exam in progress, and where "back" from its results leads.</summary>
+    private string? _studyTitle;
+    private string _studyHomeLabel = "Back to Library";
+    private ViewModelBase? _studyReturnPage;
+
     public MainViewModel()
     {
         Home = new HomeViewModel(Session);
-        Home.StartRequested += StartCourse;
+        Home.StartRequested += (pack, options) => StartCourse(pack, options);
         Home.SettingsRequested += () => Navigate(AppSection.Settings);
+        Home.SubjectRequested += OpenSubject;
         Auth = new AuthService(Session, Path.Combine(Path.GetDirectoryName(SettingsStore.FilePath)!, "session.json"));
         Account = new AccountViewModel(Session, Auth);
     }
@@ -26,8 +32,8 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Signing in and out (Supabase).</summary>
     public AuthService Auth { get; }
 
-    /// <summary>At start-up: sign back in whoever was signed in last time.</summary>
-    public Task StartAsync() => Auth.RestoreAsync();
+    /// <summary>At start-up: sign back in whoever was signed in last time, and read the bundled subjects.</summary>
+    public Task StartAsync() => Task.WhenAll(Auth.RestoreAsync(), Home.LoadSubjectsAsync());
 
     /// <summary>Who is studying (a guest until someone signs in).</summary>
     public UserSession Session { get; } = new();
@@ -67,10 +73,15 @@ public sealed partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void TogglePane() => IsPaneOpen = !IsPaneOpen;
 
-    /// <summary>A sidebar item was chosen (also when it is the page already shown: the open overlay still closes).</summary>
+    /// <summary>
+    /// A sidebar item was chosen (also when it is the page already shown: the open overlay still closes).
+    /// Library while already in the Library goes back to the Library page from a subject or topic.
+    /// </summary>
     [RelayCommand]
     private void Navigate(AppSection section)
     {
+        if (section == AppSection.Library && Section == AppSection.Library)
+            LibraryPage = null;
         Section = section;
         if (IsPaneOverlay)
             IsPaneOpen = false;
@@ -78,6 +89,39 @@ public sealed partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void ShowLibrary() => Section = AppSection.Library;
+
+    // ---- Library: subject and topic pages ------------------------------------------------
+
+    /// <summary>A subject or topic opened from the Library; null shows the Library page itself.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLibraryHome))]
+    public partial ViewModelBase? LibraryPage { get; set; }
+
+    public bool IsLibraryHome => LibraryPage is null;
+
+    private void OpenSubject(Subject subject)
+    {
+        LibraryPage = new SubjectViewModel(subject,
+            openTopic: index => OpenTopic(subject, index),
+            startFinalExam: () => StartFinalExam(subject),
+            back: () => LibraryPage = null);
+        Section = AppSection.Library;
+    }
+
+    private void OpenTopic(Subject subject, int index)
+    {
+        var topic = subject.Topics[index];
+        LibraryPage = new TopicViewModel(subject, index,
+            openTopic: i => OpenTopic(subject, i),
+            startQuiz: quiz => StartCourse(quiz.Pack, Home.CurrentOptions, $"{topic.Title} › {quiz.Title}", "Back to topic"),
+            back: () => OpenSubject(subject));
+    }
+
+    private void StartFinalExam(Subject subject)
+    {
+        if (subject.BuildFinalExam() is { } pack)
+            StartCourse(pack, Home.CurrentOptions, $"{subject.Title} › Final exam", "Back to subject");
+    }
 
     // ---- Study page ---------------------------------------------------------------------
 
@@ -119,26 +163,43 @@ public sealed partial class MainViewModel : ViewModelBase
             return true;
         }
 
+        // Topic → its subject → the Library page.
+        switch (LibraryPage)
+        {
+            case TopicViewModel topic:
+                topic.BackCommand.Execute(null);
+                return true;
+            case SubjectViewModel:
+                LibraryPage = null;
+                return true;
+        }
+
         return false;
     }
 
-    private void StartCourse(QuestionPack pack, StudyOptions options)
+    /// <param name="title">How the exam is named on the Study page; default: the pack's title.</param>
+    /// <param name="homeLabel">The results' button back to where the exam was started.</param>
+    private void StartCourse(QuestionPack pack, StudyOptions options, string? title = null, string homeLabel = "Back to Library")
     {
+        _studyTitle = title;
+        _studyHomeLabel = homeLabel;
+        _studyReturnPage = LibraryPage;
         _course = new StudyCourse(pack, options);
         ShowExam(_course.Current);
         Section = AppSection.Study;
     }
 
     private void ShowExam(Exam exam) =>
-        StudyPage = new QuizViewModel(exam, _course!.Options, _course.Pack.Title, ShowResults);
+        StudyPage = new QuizViewModel(exam, _course!.Options, _studyTitle ?? _course.Pack.Title, ShowResults);
 
     private void ShowResults(Exam exam) =>
-        StudyPage = new ResultsViewModel(_course!, exam, ShowExam, LeaveStudy);
+        StudyPage = new ResultsViewModel(_course!, exam, ShowExam, LeaveStudy, _studyTitle, _studyHomeLabel);
 
-    /// <summary>Done studying for now: drop the finished exam and go back to choosing questions.</summary>
+    /// <summary>Done studying for now: drop the finished exam and go back to where it was started (Library, topic or subject).</summary>
     private void LeaveStudy()
     {
         StudyPage = null;
+        LibraryPage = _studyReturnPage;
         Section = AppSection.Library;
     }
 }

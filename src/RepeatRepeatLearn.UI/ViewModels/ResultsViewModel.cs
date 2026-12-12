@@ -10,17 +10,25 @@ public sealed partial class ResultsViewModel : ViewModelBase
     private readonly Exam _exam;
     private readonly Action<Exam> _startExam;
     private readonly Action _home;
+    private readonly string? _title;
 
-    public ResultsViewModel(StudyCourse course, Exam exam, Action<Exam> startExam, Action home)
+    /// <param name="title">Shown above the score; default: the pack's title.</param>
+    /// <param name="homeLabel">The button that leaves the results, e.g. "Back to topic" when the exam was started there.</param>
+    public ResultsViewModel(StudyCourse course, Exam exam, Action<Exam> startExam, Action home,
+        string? title = null, string homeLabel = "Back to Library")
     {
         _course = course;
         _exam = exam;
         _startExam = startExam;
         _home = home;
+        _title = title;
+        HomeLabel = homeLabel;
         Items = exam.Items.Select((item, i) => new ResultItemViewModel(item, i + 1)).ToList();
     }
 
-    public string PackTitle => _course.Pack.Title;
+    public string PackTitle => _title ?? _course.Pack.Title;
+
+    public string HomeLabel { get; }
     public string ExamTitle => _exam.Title;
 
     public IReadOnlyList<ResultItemViewModel> Items { get; }

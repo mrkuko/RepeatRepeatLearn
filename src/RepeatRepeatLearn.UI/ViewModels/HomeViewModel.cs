@@ -209,13 +209,74 @@ public sealed partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     private Task OpenDemoAsync() => LoadAsync([PackSource.Demo]);
 
-    /// <summary>The subjects that come with the app.</summary>
-    public IReadOnlyList<BundledPack> Subjects => PackSource.Subjects;
+    /// <summary>
+    /// What comes with the app from subjects/: loose packs right away, subject folders once
+    /// <see cref="LoadSubjectsAsync"/> has read them. Sorted by file or folder name, "2" before "10".
+    /// </summary>
+    public ObservableCollection<LibraryEntry> Subjects { get; } = new(PackSource.Subjects.Select(LibraryEntry.For));
 
     public bool HasSubjects => Subjects.Count > 0;
 
+    /// <summary>Raised when a subject is chosen; the main view model opens its page.</summary>
+    public event Action<Subject>? SubjectRequested;
+
+    /// <summary>Reads the subject folders bundled from subjects/ and adds them to <see cref="Subjects"/>.</summary>
+    /// <param name="files">Where the subject folders are; default: the ones bundled with the app.</param>
+    public async Task LoadSubjectsAsync(ISubjectFiles? files = null)
+    {
+        try
+        {
+            files ??= AssetSubjectFiles.Subjects;
+            var folders = files.Paths.Where(p => p.Contains('/')).Select(p => p[..p.IndexOf('/')]).Distinct().ToList();
+            if (folders.Count == 0)
+                return;
+
+            var entries = new List<(string Key, LibraryEntry Entry)>();
+            foreach (var folder in folders)
+            {
+                var subject = await SubjectLoader.LoadSubjectAsync(files, folder);
+                if (subject.Topics.Count > 0)
+                    entries.Add((folder, LibraryEntry.For(subject)));
+            }
+            entries.AddRange(PackSource.Subjects.Select(p => (p.Source.Name, LibraryEntry.For(p))));
+
+            Subjects.Clear();
+            foreach (var (_, entry) in entries.OrderBy(e => Names.NaturalKey(e.Key), StringComparer.OrdinalIgnoreCase))
+                Subjects.Add(entry);
+            OnPropertyChanged(nameof(HasSubjects));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A bundled subject that cannot be read must not cost the loose packs: they stay listed.
+        }
+    }
+
+    /// <summary>A subject folder opens its page; a loose pack is loaded into the Library card as before.</summary>
     [RelayCommand]
-    private Task OpenSubjectAsync(BundledPack subject) => LoadAsync([subject.Source]);
+    private Task OpenSubjectAsync(LibraryEntry entry)
+    {
+        if (entry.Subject is { } subject)
+        {
+            SubjectRequested?.Invoke(subject);
+            return Task.CompletedTask;
+        }
+        return entry.Pack is { } pack ? LoadAsync([pack.Source]) : Task.CompletedTask;
+    }
+
+    /// <summary>The demo subject: shows what a subject with topics, notes and quizzes looks like.</summary>
+    [RelayCommand]
+    private async Task OpenDemoSubjectAsync()
+    {
+        ErrorMessage = null;
+        try
+        {
+            SubjectRequested?.Invoke(await SubjectLoader.LoadSubjectAsync(AssetSubjectFiles.Demo, id: "demo-subject"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ErrorMessage = $"The demo subject could not be read ({ex.Message}).";
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(HasPack))]
     private Task ReloadAsync() => LoadAsync(_sources);

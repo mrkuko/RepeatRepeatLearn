@@ -10,9 +10,12 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- The demo pack offered on the start page is the one in samples/. -->
     <AvaloniaResource Include="..\..\samples\demo.yaml" Link="Assets\demo.yaml" />
-    <!-- Your own packs in subjects/ (git-ignored) are bundled into the build and listed in Library → Subjects. -->
-    <AvaloniaResource Include="..\..\subjects\*.yaml;..\..\subjects\*.yml;..\..\subjects\*.json;..\..\subjects\*.xml;..\..\subjects\*.xaml"
-                      Link="Assets\Subjects\%(Filename)%(Extension)" />
+    <!-- Your own packs and subject folders in subjects/ (git-ignored) are bundled into the build, folders included,
+         and listed in Library → Subjects. Only question files, notes and pictures: no PDFs or other big files. -->
+    <AvaloniaResource Include="..\..\subjects\**\*.yaml;..\..\subjects\**\*.yml;..\..\subjects\**\*.json;..\..\subjects\**\*.xml;..\..\subjects\**\*.xaml;..\..\subjects\**\*.md;..\..\subjects\**\*.png;..\..\subjects\**\*.jpg;..\..\subjects\**\*.jpeg;..\..\subjects\**\*.gif;..\..\subjects\**\*.svg;..\..\subjects\**\*.webp"
+                      Link="Assets\Subjects\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The demo subject (Library → "Demo subject") is the one in samples/. -->
+    <AvaloniaResource Include="..\..\samples\demo-subject\**\*" Link="Assets\DemoSubject\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

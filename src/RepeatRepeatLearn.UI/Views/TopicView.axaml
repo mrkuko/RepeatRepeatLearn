@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             x:Class="RepeatRepeatLearn.UI.Views.TopicView"
+             x:DataType="vm:TopicViewModel">
+    <!-- A topic: its quizzes, its notes, and the topics before and after it. -->
+    <ScrollViewer>
+        <StackPanel Classes="page">
+
+            <Button Classes="link" Command="{Binding BackCommand}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource IconArrowBack}" />
+                    <TextBlock Text="{Binding SubjectTitle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+
+            <StackPanel Spacing="2">
+                <TextBlock Classes="eyebrow" Text="{Binding Position}" />
+                <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+            </StackPanel>
+
+            <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                <TextBlock Classes="muted" Text="This topic has no notes or quizzes yet." />
+            </Border>
+
+            <!-- Quizzes -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasQuizzes}">
+                <TextBlock Classes="section" Text="Practise" Margin="4,0,0,0" />
+                <ItemsControl ItemsSource="{Binding Quizzes}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:QuizRowViewModel">
+                            <Button Classes="row" Command="{Binding $parent[UserControl].((vm:TopicViewModel)DataContext).StartQuizCommand}"
+                                    CommandParameter="{Binding}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Classes="bubble small" VerticalAlignment="Center">
+                                        <PathIcon Data="{StaticResource IconPlay}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="Start" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource BrandStrongBrush}" FontWeight="SemiBold" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Notes (plain text for now) -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasNotes}">
+                <TextBlock Classes="section" Text="Notes" Margin="4,0,0,0" />
+                <Border Classes="card">
+                    <SelectableTextBlock Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="22" />
+                </Border>
+            </StackPanel>
+
+            <!-- Previous / next topic -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Classes="row" Command="{Binding PreviousCommand}" IsVisible="{Binding HasPrevious}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="{StaticResource IconChevronLeft}" Margin="0,0,10,0" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="caption" Text="Previous topic" />
+                            <TextBlock Text="{Binding PreviousTitle}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" Classes="row" Command="{Binding NextCommand}" IsVisible="{Binding HasNext}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel HorizontalAlignment="Right">
+                            <TextBlock Classes="caption" Text="Next topic" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding NextTitle}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                        </StackPanel>
+                        <PathIcon Grid.Column="1" Data="{StaticResource IconChevronRight}" Margin="10,0,0,0" />
+                    </Grid>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

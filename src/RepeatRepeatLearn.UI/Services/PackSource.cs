@@ -29,7 +29,8 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
     public static PackSource Demo { get; } = Asset("demo.yaml");
 
     /// <summary>
-    /// Packs bundled from the git-ignored subjects/ folder, offered in the Library with one tap.
+    /// Loose packs bundled from the top level of the git-ignored subjects/ folder, offered in the Library with one tap.
+    /// Files in subfolders belong to subject folders and are not listed here.
     /// Found at run time, so a build without that folder simply has none. "analytic-math-1.yaml" is shown as "Analytic Math 1".
     /// </summary>
     public static IReadOnlyList<BundledPack> Subjects => _subjects ??= FindSubjects();
@@ -37,21 +38,11 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
     private static List<BundledPack>? _subjects;
 
     private static List<BundledPack> FindSubjects() =>
-        AssetLoader.GetAssets(new Uri("avares://RepeatRepeatLearn.UI/Assets/Subjects/"), null)
-            .Select(uri => Uri.UnescapeDataString(uri.AbsolutePath.Split('/')[^1]))
-            .Where(file => PackLoader.FormatFromFileName(file) is not null)
-            .OrderBy(NaturalKey, StringComparer.OrdinalIgnoreCase)
-            .Select(file => new BundledPack(DisplayName(file), Asset($"Subjects/{file}")))
+        AssetSubjectFiles.Subjects.Paths
+            .Where(file => !file.Contains('/') && PackLoader.FormatFromFileName(file) is not null)
+            .OrderBy(Names.NaturalKey, StringComparer.OrdinalIgnoreCase)
+            .Select(file => new BundledPack(Names.Readable(file), Asset($"Subjects/{file}")))
             .ToList();
-
-    /// <summary>Sorts "pack-2" before "pack-10" by padding every run of digits.</summary>
-    private static string NaturalKey(string file) =>
-        System.Text.RegularExpressions.Regex.Replace(file, @"\d+", m => m.Value.PadLeft(10, '0'));
-
-    private static string DisplayName(string file) =>
-        string.Join(' ', Path.GetFileNameWithoutExtension(file)
-            .Split(['-', '_', ' '], StringSplitOptions.RemoveEmptyEntries)
-            .Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
     private static PackSource Asset(string file) => new(Path.GetFileName(file),
         () => Task.FromResult(AssetLoader.Open(new Uri($"avares://RepeatRepeatLearn.UI/Assets/{file}"))));

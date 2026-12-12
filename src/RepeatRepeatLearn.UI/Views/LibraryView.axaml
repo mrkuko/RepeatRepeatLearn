@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
-             xmlns:services="using:RepeatRepeatLearn.UI.Services"
              xmlns:model="using:RepeatRepeatLearn.Core.Model"
              x:Class="RepeatRepeatLearn.UI.Views.LibraryView"
              x:DataType="vm:HomeViewModel">
@@ -20,7 +19,7 @@
                 <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
             </Border>
 
-            <!-- Your own packs bundled from subjects/: one tap to load -->
+            <!-- Bundled from subjects/: subject folders open their page, loose packs load with one tap -->
             <StackPanel Spacing="8" IsVisible="{Binding HasSubjects}">
                 <TextBlock Classes="label" Text="SUBJECTS" />
                 <ItemsControl ItemsSource="{Binding Subjects}">
@@ -30,13 +29,16 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="services:BundledPack">
+                        <DataTemplate DataType="vm:LibraryEntry">
                             <Button Classes="big icon"
                                     Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenSubjectCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel>
                                     <PathIcon Data="{StaticResource IconSchool}" />
-                                    <TextBlock Text="{Binding Name}" />
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding Name}" />
+                                        <TextBlock Classes="caption" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Button>
                         </DataTemplate>
@@ -66,6 +68,13 @@
                             <StackPanel>
                                 <PathIcon Data="{StaticResource IconPlay}" />
                                 <TextBlock Text="Try the demo" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="big icon" Command="{Binding OpenDemoSubjectCommand}"
+                                ToolTip.Tip="A small course: topics with notes and quizzes">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconSchool}" />
+                                <TextBlock Text="Demo subject" />
                             </StackPanel>
                         </Button>
                     </WrapPanel>
@@ -199,6 +208,12 @@
                     <StackPanel>
                         <PathIcon Data="{StaticResource IconPlay}" />
                         <TextBlock Text="Try the demo" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="icon" Command="{Binding OpenDemoSubjectCommand}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconSchool}" />
+                        <TextBlock Text="Demo subject" />
                     </StackPanel>
                 </Button>
             </WrapPanel>

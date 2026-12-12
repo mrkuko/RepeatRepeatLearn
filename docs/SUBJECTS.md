@@ -1,7 +1,7 @@
 # Subject format
 
-> **Work in progress.** The loader for this format exists, but the app does not show subjects yet.
-> Until it does, the Library keeps working with single question files as described in [FORMAT.md](FORMAT.md).
+> **Work in progress.** The app shows the subjects bundled from `subjects/` (see the README) and the demo subject
+> (Library → **Demo subject**). Opening a subject folder from disk, formatted notes and progress are not there yet.
 
 A **subject** is a course, for example one university subject. It is a folder split into **topics**. Every topic
 can have **learning notes** (Markdown) and any number of **quizzes**. A quiz is an ordinary question file

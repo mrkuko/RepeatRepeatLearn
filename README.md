@@ -60,8 +60,10 @@ dotnet run --project src/RepeatRepeatLearn.Desktop -- samples/demo.yaml
 ```
 
 To carry your own packs inside the app (handy on a phone), put them in a `subjects/` folder at the repository root.
-Every pack there is built into the app and listed in the Library under **Subjects** (`my-pack-1.yaml` is shown as
-"My Pack 1"). The folder is git-ignored, so your packs stay on your machine.
+Everything there is built into the app and listed in the Library under **Subjects**: a pack file loads with one tap
+(`my-pack-1.yaml` is shown as "My Pack 1"), and a folder is a whole subject with topics, notes and quizzes
+(see [docs/SUBJECTS.md](docs/SUBJECTS.md); press **Demo subject** in the Library to see one). The folder is
+git-ignored, so your packs stay on your machine.
 
 ### A standalone program
 
@@ -117,9 +119,10 @@ src/
   RepeatRepeatLearn.Desktop/   Desktop launcher (Linux, Windows, macOS)
   RepeatRepeatLearn.Android/   Android launcher
 tests/RepeatRepeatLearn.Core.Tests/
-samples/                       Demo pack as YAML, JSON and XML
+samples/                       Demo pack as YAML, JSON and XML, and a demo subject
 subjects/                      Your own packs, bundled into the app (git-ignored)
 docs/FORMAT.md                 Question file reference
+docs/SUBJECTS.md               Subject folders: topics, notes and quizzes
 ```
 
 ## Tests

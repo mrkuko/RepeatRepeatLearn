@@ -122,7 +122,15 @@
 
         <!-- "content" is the container the narrow (phone) styles in AppStyles look at. -->
         <Panel Container.Name="content" Container.Sizing="Width">
-            <Panel IsVisible="{Binding IsLibrary}"><views:LibraryView DataContext="{Binding Home}" /></Panel>
+            <!-- Library: the Library page itself, or a subject / topic opened from it -->
+            <Panel IsVisible="{Binding IsLibrary}">
+                <Panel IsVisible="{Binding IsLibraryHome}"><views:LibraryView DataContext="{Binding Home}" /></Panel>
+                <TransitioningContentControl Content="{Binding LibraryPage}" IsVisible="{Binding !IsLibraryHome}">
+                    <TransitioningContentControl.PageTransition>
+                        <CrossFade Duration="0:0:0.12" />
+                    </TransitioningContentControl.PageTransition>
+                </TransitioningContentControl>
+            </Panel>
             <Panel IsVisible="{Binding IsSettings}"><views:SettingsView DataContext="{Binding Home}" /></Panel>
             <Panel IsVisible="{Binding IsAccount}"><views:AccountView DataContext="{Binding Account}" /></Panel>
 
