@@ -1,7 +1,7 @@
 # Subject format
 
 > **Work in progress.** The app shows the subjects bundled from `subjects/` (see the README) and the demo subject
-> (Library → **Demo subject**). Opening a subject folder from disk, formatted notes and progress are not there yet.
+> (Library → **Demo subject**). Opening a subject folder from disk and keeping track of progress are not there yet.
 
 A **subject** is a course, for example one university subject. It is a folder split into **topics**. Every topic
 can have **learning notes** (Markdown) and any number of **quizzes**. A quiz is an ordinary question file
@@ -82,6 +82,39 @@ description: What statistics is, populations and samples.
 notes: lecture-1.md
 quizzes: [flashcards, test]
 ```
+
+## Notes
+
+A topic's notes are a Markdown file. The app shows them formatted, with a table of contents built from the headings,
+and **Practise this topic** at the end. What can be used:
+
+```markdown
+# Heading, ## Subheading, ### …
+**bold**, *italic*, ~~struck out~~, `code`, H~2~O, x^2^, [a link](https://example.com), [a heading](#median)
+
+- lists, and numbered lists (1. 2. 3.), also nested
+> quotes
+
+| Tables | with      |
+| ------ | --------: |
+| left   | and right |
+
+![A picture next to notes.md](graf.png)
+
+A formula in the text: $\bar{x} = \frac{1}{n}\sum x_i$, and on its own line:
+
+$$
+s^2 = \frac{1}{n}\sum_{i=1}^{n} (x_i - \bar{x})^2
+$$
+```
+
+- **Pictures** (PNG, JPG, GIF, WebP) are looked up next to the notes file, also in subfolders (`img/graf.png`).
+  Pictures from the web are not downloaded.
+- **Formulas** are LaTeX, drawn by [CSharpMath](https://github.com/verybadcat/CSharpMath). The same `$…$` works in
+  questions ([FORMAT.md](FORMAT.md#formulas)).
+- **Headings** get an anchor: the heading in lower case, without accents, spaces as `-` ("## Medián a modus" →
+  `median-a-modus`). Questions point to them with `see` ([FORMAT.md](FORMAT.md#questions-in-a-subject-see)).
+- HTML is shown as text.
 
 ## JSON and XML
 

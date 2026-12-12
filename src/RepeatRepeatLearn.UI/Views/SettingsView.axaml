@@ -83,6 +83,23 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Classes="section" Text="Reading" />
+            <Border Classes="card list">
+                <StackPanel>
+                    <Border Classes="setting">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Data="{StaticResource IconNotes}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Text size" />
+                                <TextBlock Classes="caption" Text="Questions, answers and notes." />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" Margin="16,0,0,0" MinWidth="120" VerticalAlignment="Center"
+                                      ItemsSource="{Binding TextSizeNames}" SelectedIndex="{Binding TextSizeIndex}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <TextBlock Classes="section" Text="About" />
             <Border Classes="card">
                 <Grid ColumnDefinitions="Auto,*">

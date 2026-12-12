@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:controls="using:RepeatRepeatLearn.UI.Controls"
              xmlns:model="using:RepeatRepeatLearn.Core.Model"
              x:Class="RepeatRepeatLearn.UI.Views.LibraryView"
              x:DataType="vm:HomeViewModel">
@@ -184,9 +185,9 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="model:Question">
                                     <StackPanel Spacing="4" Margin="0,10">
-                                        <SelectableTextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <SelectableTextBlock Text="{Binding CorrectAnswerText}" TextWrapping="Wrap" />
-                                        <SelectableTextBlock Classes="muted" Text="{Binding Explanation}" TextWrapping="Wrap" FontSize="13"
+                                        <SelectableTextBlock controls:Formulas.Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <SelectableTextBlock controls:Formulas.Text="{Binding CorrectAnswerText}" TextWrapping="Wrap" />
+                                        <SelectableTextBlock Classes="muted" controls:Formulas.Text="{Binding Explanation}" TextWrapping="Wrap" FontSize="13"
                                                              IsVisible="{Binding Explanation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                     </StackPanel>
                                 </DataTemplate>

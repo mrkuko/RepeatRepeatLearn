@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:controls="using:RepeatRepeatLearn.UI.Controls"
              x:Class="RepeatRepeatLearn.UI.Views.QuizView"
              x:DataType="vm:QuizViewModel">
     <DockPanel>
@@ -35,15 +36,16 @@
                     <StackPanel Spacing="16">
                         <StackPanel Spacing="6">
                             <TextBlock Classes="label" Text="{Binding Current.Instruction}" />
-                            <SelectableTextBlock Classes="question" Text="{Binding Current.Text}" TextWrapping="Wrap"
-                                                 FontSize="20" FontWeight="SemiBold" />
+                            <SelectableTextBlock Classes="question" controls:Formulas.Text="{Binding Current.Text}" TextWrapping="Wrap"
+                                                 FontSize="{DynamicResource QuestionFontSize}" LineHeight="{DynamicResource QuestionLineHeight}"
+                                                 FontWeight="SemiBold" />
                         </StackPanel>
 
                         <!-- Hint -->
                         <Border Classes="hint" IsVisible="{Binding Current.IsHintVisible}">
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Data="{StaticResource IconBulb}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0" />
-                                <TextBlock Grid.Column="1" Text="{Binding Current.Hint}" />
+                                <TextBlock Grid.Column="1" controls:Formulas.Text="{Binding Current.Hint}" FontSize="{DynamicResource BodyFontSize}" />
                             </Grid>
                         </Border>
 
@@ -67,11 +69,11 @@
                                                     <Grid ColumnDefinitions="*,Auto">
                                                         <RadioButton IsVisible="{Binding IsSingle}" IsChecked="{Binding IsSelected}"
                                                                      HorizontalAlignment="Stretch">
-                                                            <TextBlock Text="{Binding Text}" />
+                                                            <TextBlock controls:Formulas.Text="{Binding Text}" FontSize="{DynamicResource BodyFontSize}" />
                                                         </RadioButton>
                                                         <CheckBox IsVisible="{Binding IsMultiple}" IsChecked="{Binding IsSelected}"
                                                                   HorizontalAlignment="Stretch">
-                                                            <TextBlock Text="{Binding Text}" />
+                                                            <TextBlock controls:Formulas.Text="{Binding Text}" FontSize="{DynamicResource BodyFontSize}" />
                                                         </CheckBox>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                             <TextBlock Classes="caption" Text="{Binding MarkText}" />
@@ -139,7 +141,7 @@
                                         <Border Classes="option" Padding="16" IsVisible="{Binding IsAnswerVisible}">
                                             <StackPanel Spacing="6">
                                                 <TextBlock Classes="label" Text="ANSWER" />
-                                                <SelectableTextBlock Text="{Binding Answer}" FontSize="16" TextWrapping="Wrap" />
+                                                <SelectableTextBlock controls:Formulas.Text="{Binding Answer}" FontSize="{DynamicResource AnswerFontSize}" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Border>
                                         <StackPanel Spacing="8" IsVisible="{Binding ShowSelfCheck}">
@@ -180,7 +182,7 @@
 
                                 <StackPanel Spacing="2" IsVisible="{Binding Current.ShowCorrectAnswerText}">
                                     <TextBlock Classes="label" Text="CORRECT ANSWER" />
-                                    <SelectableTextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Current.CorrectAnswerText}" TextWrapping="Wrap" />
+                                    <SelectableTextBlock FontSize="{DynamicResource AnswerFontSize}" FontWeight="SemiBold" controls:Formulas.Text="{Binding Current.CorrectAnswerText}" TextWrapping="Wrap" />
                                     <TextBlock Classes="caption" Text="{Binding Current.CorrectAnswerNote}"
                                                IsVisible="{Binding Current.CorrectAnswerNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                 </StackPanel>
@@ -190,7 +192,7 @@
                                         <PathIcon Data="{StaticResource IconBulb}" Width="14" Height="14" />
                                         <TextBlock Classes="label" Text="EXPLANATION" />
                                     </StackPanel>
-                                    <SelectableTextBlock Text="{Binding Current.Explanation}" TextWrapping="Wrap" />
+                                    <SelectableTextBlock controls:Formulas.Text="{Binding Current.Explanation}" FontSize="{DynamicResource BodyFontSize}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -227,6 +229,13 @@
                                 <StackPanel>
                                     <PathIcon Data="{StaticResource IconEye}" />
                                     <TextBlock Text="Show answer" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="big icon" Command="{Binding ReadNotesCommand}" IsVisible="{Binding CanReadNotes}"
+                                    ToolTip.Tip="Open the topic's notes where they explain this; the exam waits for you on the Study page">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconNotes}" />
+                                    <TextBlock Text="Read in notes" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="accent big icon" Command="{Binding NextCommand}" IsVisible="{Binding Current.IsFinished}"

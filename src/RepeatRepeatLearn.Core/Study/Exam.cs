@@ -35,6 +35,12 @@ public sealed record StudyOptions
 
     /// <summary>Offer the question's hint before answering.</summary>
     public bool HintsEnabled { get; init; } = true;
+
+    /// <summary>
+    /// Size of questions and notes compared with normal (1). A display setting rather than an exam one, kept here so it is
+    /// saved with the other settings.
+    /// </summary>
+    public double TextScale { get; init; } = 1.0;
 }
 
 /// <summary>A question as it appears in one exam: display order and the learner's result.</summary>

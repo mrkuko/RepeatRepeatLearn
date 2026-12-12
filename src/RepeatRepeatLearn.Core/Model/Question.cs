@@ -63,6 +63,12 @@ public sealed record Question
     /// <summary>Optional explanation shown after answering.</summary>
     public string? Explanation { get; init; }
 
+    /// <summary>
+    /// Where the topic's notes explain this question, e.g. "median" (a heading of the same topic's notes) or
+    /// "02-water#boiling" (another topic). Used for "Read in notes" after answering.
+    /// </summary>
+    public string? See { get; init; }
+
     /// <summary>Name of the file the question came from.</summary>
     public string Source { get; init; } = "";
 

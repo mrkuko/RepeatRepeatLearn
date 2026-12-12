@@ -47,8 +47,8 @@ public partial class SubjectTests
         Assert.True(subject.OffersFinalExam);
         var final = subject.BuildFinalExam();
         Assert.NotNull(final);
-        Assert.Equal(5, final.Questions.Count);
-        Assert.Equal(5, final.Questions.Select(q => q.Id).Distinct().Count());
+        Assert.Equal(7, final.Questions.Count);
+        Assert.Equal(7, final.Questions.Select(q => q.Id).Distinct().Count());
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RepeatRepeatLearn.Core.Model;
 using RepeatRepeatLearn.Core.Study;
 
 namespace RepeatRepeatLearn.UI.ViewModels;
@@ -10,12 +11,19 @@ public sealed partial class QuizViewModel : ViewModelBase
     private readonly Exam _exam;
     private readonly StudyOptions _options;
     private readonly Action<Exam> _finished;
+    private readonly Func<Question, NotesTarget?>? _notesFor;
+    private readonly Action<NotesTarget>? _readNotes;
 
-    public QuizViewModel(Exam exam, StudyOptions options, string packTitle, Action<Exam> finished)
+    /// <param name="notesFor">Where the notes explain a question (exams started from a subject); null: no "Read in notes".</param>
+    /// <param name="readNotes">Opens the notes at that place.</param>
+    public QuizViewModel(Exam exam, StudyOptions options, string packTitle, Action<Exam> finished,
+        Func<Question, NotesTarget?>? notesFor = null, Action<NotesTarget>? readNotes = null)
     {
         _exam = exam;
         _options = options;
         _finished = finished;
+        _notesFor = notesFor;
+        _readNotes = readNotes;
         PackTitle = packTitle;
         Current = CreateQuestion(0);
     }
@@ -29,7 +37,19 @@ public sealed partial class QuizViewModel : ViewModelBase
     public partial int Index { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanReadNotes))]
     public partial QuestionViewModel Current { get; set; }
+
+    /// <summary>After answering: the question's topic has notes to read about it.</summary>
+    public bool CanReadNotes => Current.IsFinished && _readNotes is not null && _notesFor?.Invoke(Current.Question) is not null;
+
+    /// <summary>"Read in notes": opens the topic's notes where they explain the current question; the exam waits on the Study page.</summary>
+    [RelayCommand]
+    private void ReadNotes()
+    {
+        if (_notesFor?.Invoke(Current.Question) is { } target)
+            _readNotes?.Invoke(target);
+    }
 
     public string ProgressText => $"Question {Index + 1} of {Total}";
 
@@ -83,7 +103,10 @@ public sealed partial class QuizViewModel : ViewModelBase
         question.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(QuestionViewModel.State))
+            {
                 OnPropertyChanged(nameof(Progress));
+                OnPropertyChanged(nameof(CanReadNotes));
+            }
         };
         question.Answered += (_, _) => OnPropertyChanged(nameof(ScoreText));
         return question;

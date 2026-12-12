@@ -15,6 +15,9 @@
 
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <!-- Learning notes: Markdown parsing (Core) and formulas (UI) -->
+    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="CSharpMath.Avalonia" Version="1.0.0-pre.2" />
     <!-- Accounts (sign-in) and, later, syncing: https://supabase.com -->
     <PackageVersion Include="Supabase" Version="8.15.0" />
 

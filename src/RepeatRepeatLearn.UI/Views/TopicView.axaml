@@ -1,10 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepeatRepeatLearn.UI.ViewModels"
+             xmlns:controls="using:RepeatRepeatLearn.UI.Controls"
              x:Class="RepeatRepeatLearn.UI.Views.TopicView"
              x:DataType="vm:TopicViewModel">
     <!-- A topic: its quizzes, its notes, and the topics before and after it. -->
-    <ScrollViewer>
+    <ScrollViewer Name="Scroller">
         <StackPanel Classes="page">
 
             <Button Classes="link" Command="{Binding BackCommand}" HorizontalAlignment="Left">
@@ -26,7 +27,7 @@
 
             <!-- Quizzes -->
             <StackPanel Spacing="8" IsVisible="{Binding HasQuizzes}">
-                <TextBlock Classes="section" Text="Practise" Margin="4,0,0,0" />
+                <TextBlock Name="PractiseHeader" Classes="section" Text="Practise" Margin="4,0,0,0" />
                 <ItemsControl ItemsSource="{Binding Quizzes}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
@@ -52,12 +53,34 @@
                 </ItemsControl>
             </StackPanel>
 
-            <!-- Notes (plain text for now) -->
+            <!-- Notes: contents, the notes themselves, and the way to practise them -->
             <StackPanel Spacing="8" IsVisible="{Binding HasNotes}">
                 <TextBlock Classes="section" Text="Notes" Margin="4,0,0,0" />
-                <Border Classes="card">
-                    <SelectableTextBlock Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="22" />
+                <Border Classes="card" IsVisible="{Binding HasContents}" Padding="16,12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="CONTENTS" />
+                        <ItemsControl ItemsSource="{Binding Contents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ContentsEntry">
+                                    <Button Classes="link contents" Classes.indented="{Binding Indented}" Tag="{Binding Anchor}"
+                                            Click="OnContentsClick" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </Border>
+                <Border Classes="card">
+                    <controls:NotesView Name="Notes" Document="{Binding NotesDocument}" />
+                </Border>
+                <Button Classes="accent big icon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Command="{Binding PractiseCommand}" IsVisible="{Binding HasQuizzes}">
+                    <StackPanel>
+                        <PathIcon Data="{StaticResource IconPlay}" />
+                        <TextBlock Text="Practise this topic" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
 
             <!-- Previous / next topic -->

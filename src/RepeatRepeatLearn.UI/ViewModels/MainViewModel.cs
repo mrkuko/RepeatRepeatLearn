@@ -18,6 +18,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private string? _studyTitle;
     private string _studyHomeLabel = "Back to Library";
     private ViewModelBase? _studyReturnPage;
+    private Subject? _studySubject;
 
     public MainViewModel()
     {
@@ -108,19 +109,30 @@ public sealed partial class MainViewModel : ViewModelBase
         Section = AppSection.Library;
     }
 
-    private void OpenTopic(Subject subject, int index)
+    /// <param name="anchor">A heading of the notes to scroll to.</param>
+    private void OpenTopic(Subject subject, int index, string? anchor = null)
     {
         var topic = subject.Topics[index];
         LibraryPage = new TopicViewModel(subject, index,
             openTopic: i => OpenTopic(subject, i),
-            startQuiz: quiz => StartCourse(quiz.Pack, Home.CurrentOptions, $"{topic.Title} › {quiz.Title}", "Back to topic"),
-            back: () => OpenSubject(subject));
+            startQuiz: quiz => StartCourse(quiz.Pack, Home.CurrentOptions, $"{topic.Title} › {quiz.Title}", "Back to topic", subject),
+            back: () => OpenSubject(subject),
+            anchor);
     }
 
     private void StartFinalExam(Subject subject)
     {
         if (subject.BuildFinalExam() is { } pack)
-            StartCourse(pack, Home.CurrentOptions, $"{subject.Title} › Final exam", "Back to subject");
+            StartCourse(pack, Home.CurrentOptions, $"{subject.Title} › Final exam", "Back to subject", subject);
+    }
+
+    /// <summary>"Read in notes" during an exam: the topic opens in the Library; the exam waits on the Study page.</summary>
+    private void ReadNotes(NotesTarget target)
+    {
+        if (_studySubject is not { } subject || subject.Topics.ToList().IndexOf(target.Topic) is not (>= 0 and var index))
+            return;
+        OpenTopic(subject, index, target.Heading?.Anchor);
+        Section = AppSection.Library;
     }
 
     // ---- Study page ---------------------------------------------------------------------
@@ -179,8 +191,11 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <param name="title">How the exam is named on the Study page; default: the pack's title.</param>
     /// <param name="homeLabel">The results' button back to where the exam was started.</param>
-    private void StartCourse(QuestionPack pack, StudyOptions options, string? title = null, string homeLabel = "Back to Library")
+    /// <param name="subject">The subject the questions come from, for "Read in notes"; null for loose packs.</param>
+    private void StartCourse(QuestionPack pack, StudyOptions options, string? title = null, string homeLabel = "Back to Library",
+        Subject? subject = null)
     {
+        _studySubject = subject;
         _studyTitle = title;
         _studyHomeLabel = homeLabel;
         _studyReturnPage = LibraryPage;
@@ -190,7 +205,8 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     private void ShowExam(Exam exam) =>
-        StudyPage = new QuizViewModel(exam, _course!.Options, _studyTitle ?? _course.Pack.Title, ShowResults);
+        StudyPage = new QuizViewModel(exam, _course!.Options, _studyTitle ?? _course.Pack.Title, ShowResults,
+            _studySubject is { } subject ? subject.NotesFor : null, ReadNotes);
 
     private void ShowResults(Exam exam) =>
         StudyPage = new ResultsViewModel(_course!, exam, ShowExam, LeaveStudy, _studyTitle, _studyHomeLabel);

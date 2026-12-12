@@ -107,9 +107,17 @@ public static class SubjectLoader
             topics.Add(topic);
         }
 
+        foreach (var topic in topics)
+            foreach (var question in topic.Quizzes.SelectMany(q => q.Pack.Questions))
+                if (!string.IsNullOrWhiteSpace(question.See) && NotesTarget.Resolve(topics, topic, question.See) is null)
+                    context.Warnings.Add($"{question.Source}: question '{question.Id}': 'see: {question.See}' does not lead to any notes " +
+                        "(no topic with notes or heading of that name).");
+
         return new Subject
         {
             Id = id,
+            Files = files,
+            Folder = folder,
             Title = manifest.Title ?? Names.Readable(id),
             Description = manifest.Description,
             Language = manifest.Language,

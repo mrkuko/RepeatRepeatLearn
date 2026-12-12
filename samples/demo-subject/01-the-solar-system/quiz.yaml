@@ -5,9 +5,17 @@ questions:
     options: [Earth, Jupiter, Saturn]
     answer: Jupiter
     explanation: Jupiter is more than twice as heavy as all the other planets together.
+    see: rocky-and-giant-planets
 
   - id: third
     type: text
     question: Which planet is third from the Sun?
     answer: Earth
     hint: You are standing on it.
+
+  - id: kepler
+    question: "Kepler's third law: if $a$ doubles, $T^2$ grows by the factor…"
+    options: ["2", "4", "8"]
+    answer: "8"
+    explanation: $T^2 \propto a^3$, and $2^3 = 8$.
+    see: orbits

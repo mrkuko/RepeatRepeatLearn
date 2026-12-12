@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using RepeatRepeatLearn.Core.Model;
+using RepeatRepeatLearn.Core.Notes;
 using RepeatRepeatLearn.UI.Services;
 
 namespace RepeatRepeatLearn.UI.ViewModels;
@@ -97,7 +98,8 @@ public sealed partial class TopicViewModel : ViewModelBase
     private readonly Action<Quiz> _startQuiz;
     private readonly Action _back;
 
-    public TopicViewModel(Subject subject, int index, Action<int> openTopic, Action<Quiz> startQuiz, Action back)
+    /// <param name="anchor">A heading of the notes to show first (from "Read in notes"); null = where the learner was last time.</param>
+    public TopicViewModel(Subject subject, int index, Action<int> openTopic, Action<Quiz> startQuiz, Action back, string? anchor = null)
     {
         Subject = subject;
         Index = index;
@@ -105,7 +107,56 @@ public sealed partial class TopicViewModel : ViewModelBase
         _openTopic = openTopic;
         _startQuiz = startQuiz;
         _back = back;
+        Anchor = anchor;
         Quizzes = Topic.Quizzes.Select(q => new QuizRowViewModel(q)).ToList();
+        Contents = Topic.Notes is { } notes ? ContentsOf(notes.Document) : [];
+    }
+
+    /// <summary>Identifies the topic, e.g. for remembering how far the notes were read.</summary>
+    public string Key => $"{Subject.Id}/{Topic.Id}";
+
+    /// <summary>The heading to scroll to when the page opens, or null.</summary>
+    public string? Anchor { get; }
+
+    /// <summary>The notes, formatted; empty when the topic has none.</summary>
+    public NotesDocument NotesDocument => Topic.Notes?.Document ?? NotesDocument.Empty;
+
+    /// <summary>Opens a picture of the notes (path as written in them).</summary>
+    public Task<Stream>? OpenNotesFile(string path) => Topic.Notes is { } notes ? Subject.OpenNotesFile(notes, path) : null;
+
+    /// <summary>The notes' table of contents; shown when there are at least two entries.</summary>
+    public IReadOnlyList<ContentsEntry> Contents { get; }
+    public bool HasContents => Contents.Count >= 2;
+
+    /// <summary>
+    /// Headings for the table of contents: the top two levels in use. A single top heading (usually the topic's title)
+    /// is left out, its subheadings are the contents.
+    /// </summary>
+    private static List<ContentsEntry> ContentsOf(NotesDocument document)
+    {
+        var headings = document.Headings.ToList();
+        if (headings.Count == 0)
+            return [];
+        var top = headings.Min(h => h.Level);
+        if (headings.Count > 1 && headings[0].Level == top && headings.Count(h => h.Level == top) == 1)
+        {
+            headings.RemoveAt(0);
+            top = headings.Min(h => h.Level);
+        }
+        return headings.Where(h => h.Level <= top + 1).Select(h => new ContentsEntry(h.Text, h.Anchor, h.Level > top)).ToList();
+    }
+
+    /// <summary>Raised by "Practise this topic" when the topic has several quizzes: the view scrolls up to them.</summary>
+    public event Action? ShowQuizzesRequested;
+
+    /// <summary>"Practise this topic" at the end of the notes: the only quiz starts, or the list of quizzes is shown.</summary>
+    [RelayCommand]
+    private void Practise()
+    {
+        if (Quizzes.Count == 1)
+            _startQuiz(Quizzes[0].Quiz);
+        else
+            ShowQuizzesRequested?.Invoke();
     }
 
     public Subject Subject { get; }
@@ -143,6 +194,10 @@ public sealed partial class TopicViewModel : ViewModelBase
     [RelayCommand]
     private void Back() => _back();
 }
+
+/// <summary>An entry of the notes' table of contents.</summary>
+/// <param name="Indented">A subheading (shown indented).</param>
+public sealed record ContentsEntry(string Text, string Anchor, bool Indented);
 
 /// <summary>A quiz of a topic: its title, size and Start.</summary>
 public sealed class QuizRowViewModel(Quiz quiz)

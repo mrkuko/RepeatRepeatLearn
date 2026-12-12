@@ -21,10 +21,11 @@ internal sealed class PackMapper(string sourceName)
     private static readonly string[] ExplanationKeys = ["explanation", "explain", "why"];
     private static readonly string[] CaseKeys = ["caseSensitive"];
     private static readonly string[] ShuffleKeys = ["shuffle", "shuffleOptions"];
+    private static readonly string[] SeeKeys = ["see", "notes"];
 
     private static readonly HashSet<string> KnownQuestionKeys = new(
         IdKeys.Concat(TypeKeys).Concat(TextKeys).Concat(OptionKeys).Concat(AnswerKeys)
-              .Concat(PairKeys).Concat(HintKeys).Concat(ExplanationKeys).Concat(CaseKeys).Concat(ShuffleKeys)
+              .Concat(PairKeys).Concat(HintKeys).Concat(ExplanationKeys).Concat(CaseKeys).Concat(ShuffleKeys).Concat(SeeKeys)
               .Append("tags"),
         StringComparer.OrdinalIgnoreCase);
 
@@ -131,6 +132,7 @@ internal sealed class PackMapper(string sourceName)
             Text = text,
             Hint = Str(obj, HintKeys, label),
             Explanation = Str(obj, ExplanationKeys, label),
+            See = Str(obj, SeeKeys, label),
             CaseSensitive = Bool(obj, CaseKeys) ?? false,
             ShuffleOptions = Bool(obj, ShuffleKeys),
             Source = sourceName,

@@ -41,6 +41,7 @@ questions:
 | `explanation`   | Shown after answering: why the answer is what it is.                                              |
 | `caseSensitive` | `text` only: `true` if capital letters must match. Default `false`.                               |
 | `shuffle`       | `false` keeps the options in file order even when mixing is on (e.g. for "None of the above").    |
+| `see`           | In a [subject](SUBJECTS.md): where the notes explain this question, for **Read in notes**.          |
 
 ### When `type` is left out
 
@@ -128,6 +129,37 @@ The right-hand side is always shown mixed. Two left items may share the same rig
   question: What is photosynthesis?
   answer: How plants turn light, water and CO₂ into sugar and oxygen.
 ```
+
+## Formulas
+
+Write formulas in LaTeX between dollar signs, in the question, the options, the answer, the hint or the explanation:
+`$x^2$` inside the text, `$$\frac{a}{b}$$` larger. A dollar sign only starts a formula when a non-space follows it and
+only ends one after a non-space, so "$5 and $10" stays plain text; write `\$` for a dollar sign that must stay one.
+
+```yaml
+- question: 'What is $\sqrt{16}$?'
+  options: ["$2$", "$4$", "$8$"]
+  answer: "$4$"
+  explanation: $\sqrt{16} = 4$, because $4^2 = 16$.
+```
+
+In YAML, put a text that starts with `$` or contains `: ` in quotes, and use single quotes (`'…'`) when it
+contains a backslash: in double quotes YAML would read `\s` as an escape.
+
+## Questions in a subject: `see`
+
+In a [subject](SUBJECTS.md), every question offers **Read in notes** after answering: it opens the notes of the
+question's topic. `see` makes it open at the right heading:
+
+```yaml
+- question: Which value splits the sorted data in half?
+  options: [mean, median, mode]
+  answer: median
+  see: median            # the heading "Medián" of this topic's notes (accents and case do not matter)
+```
+
+`see: 02-water#boiling` points to a heading of another topic, `see: 02-water` to the start of its notes. The Library
+reports a `see` that leads nowhere.
 
 ## The same in JSON
 

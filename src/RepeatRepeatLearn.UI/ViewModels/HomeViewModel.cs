@@ -40,6 +40,9 @@ public sealed partial class HomeViewModel : ViewModelBase
         QuestionsPerExam = saved.QuestionsPerExam;
         ShowCorrectAnswer = saved.ShowCorrectAnswer;
         HintsEnabled = saved.HintsEnabled;
+        var sizeIndex = TextSize.Scales.ToList().IndexOf(saved.TextScale);
+        TextSizeIndex = sizeIndex >= 0 ? sizeIndex : 1; // 1 = Normal, also for settings saved before text sizes existed
+        TextSize.Apply(TextSize.Scales[TextSizeIndex]);
         _loaded = true;
     }
 
@@ -50,7 +53,8 @@ public sealed partial class HomeViewModel : ViewModelBase
     public string VersionText => Version.Length > 0 ? $"Version {Version}" : "";
 
     private static readonly HashSet<string> SettingNames =
-        [nameof(ShuffleQuestions), nameof(ShuffleOptions), nameof(QuestionsPerExam), nameof(ShowCorrectAnswer), nameof(HintsEnabled)];
+        [nameof(ShuffleQuestions), nameof(ShuffleOptions), nameof(QuestionsPerExam), nameof(ShowCorrectAnswer), nameof(HintsEnabled),
+         nameof(TextSizeIndex)];
 
     /// <summary>Settings are saved as soon as they change, so they are there next time without pressing anything.</summary>
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -157,6 +161,20 @@ public sealed partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool HintsEnabled { get; set; }
 
+    /// <summary>Settings → Text size: an index into <see cref="TextSizeNames"/> (1 = Normal).</summary>
+    [ObservableProperty]
+    public partial int TextSizeIndex { get; set; } = 1;
+
+    public IReadOnlyList<string> TextSizeNames => TextSize.Names;
+
+    partial void OnTextSizeIndexChanged(int value)
+    {
+        if (_loaded)
+            TextSize.Apply(TextSizeScale);
+    }
+
+    private double TextSizeScale => TextSize.Scales[Math.Clamp(TextSizeIndex, 0, TextSize.Scales.Count - 1)];
+
     /// <summary>E.g. "45 questions → 5 exams (the last one has 5)".</summary>
     public string ExamPlan
     {
@@ -182,6 +200,7 @@ public sealed partial class HomeViewModel : ViewModelBase
         QuestionsPerExam = PerExam,
         ShowCorrectAnswer = ShowCorrectAnswer,
         HintsEnabled = HintsEnabled,
+        TextScale = TextSizeScale,
     };
 
     // ---- Commands --------------------------------------------------------------------

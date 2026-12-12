@@ -290,6 +290,14 @@
         <Setter Property="CornerRadius" Value="10" />
     </Style>
 
+    <!-- Table of contents of the notes. -->
+    <Style Selector="Button.contents">
+        <Setter Property="Padding" Value="0,3" />
+    </Style>
+    <Style Selector="Button.contents.indented">
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+
     <!-- A small round bubble with a number or an icon in it (topic number, quiz). -->
     <Style Selector="Border.bubble.small">
         <Setter Property="Width" Value="36" />
