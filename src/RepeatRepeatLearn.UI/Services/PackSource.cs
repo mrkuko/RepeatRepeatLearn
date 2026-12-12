@@ -32,16 +32,16 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
     /// Packs bundled from the git-ignored subjects/ folder, offered in the Library with one tap.
     /// Found at run time, so a build without that folder simply has none. "analytic-math-1.yaml" is shown as "Analytic Math 1".
     /// </summary>
-    public static IReadOnlyList<Subject> Subjects => _subjects ??= FindSubjects();
+    public static IReadOnlyList<BundledPack> Subjects => _subjects ??= FindSubjects();
 
-    private static List<Subject>? _subjects;
+    private static List<BundledPack>? _subjects;
 
-    private static List<Subject> FindSubjects() =>
+    private static List<BundledPack> FindSubjects() =>
         AssetLoader.GetAssets(new Uri("avares://RepeatRepeatLearn.UI/Assets/Subjects/"), null)
             .Select(uri => Uri.UnescapeDataString(uri.AbsolutePath.Split('/')[^1]))
             .Where(file => PackLoader.FormatFromFileName(file) is not null)
             .OrderBy(NaturalKey, StringComparer.OrdinalIgnoreCase)
-            .Select(file => new Subject(DisplayName(file), Asset($"Subjects/{file}")))
+            .Select(file => new BundledPack(DisplayName(file), Asset($"Subjects/{file}")))
             .ToList();
 
     /// <summary>Sorts "pack-2" before "pack-10" by padding every run of digits.</summary>
@@ -58,4 +58,4 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
 }
 
 /// <summary>A question pack that ships with the app.</summary>
-public sealed record Subject(string Name, PackSource Source);
+public sealed record BundledPack(string Name, PackSource Source);

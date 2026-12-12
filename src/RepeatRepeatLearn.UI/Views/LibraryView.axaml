@@ -30,7 +30,7 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="services:Subject">
+                        <DataTemplate DataType="services:BundledPack">
                             <Button Classes="big icon"
                                     Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenSubjectCommand}"
                                     CommandParameter="{Binding}">

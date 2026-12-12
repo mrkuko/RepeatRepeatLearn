@@ -50,14 +50,7 @@ public static class PackLoader
     {
         try
         {
-            var tree = format switch
-            {
-                PackFormat.Json => JsonTree.Read(content),
-                PackFormat.Yaml => YamlTree.Read(content),
-                PackFormat.Xml => XmlTree.Read(content),
-                _ => throw new ArgumentOutOfRangeException(nameof(format)),
-            };
-            return new PackMapper(sourceName).Map(tree);
+            return new PackMapper(sourceName).Map(ReadTree(content, format));
         }
         catch (FormatException ex)
         {
@@ -65,11 +58,24 @@ public static class PackLoader
         }
     }
 
-    public static async Task<QuestionPack> LoadAsync(Stream stream, string fileName, CancellationToken cancellationToken = default)
+    /// <summary>Any file in one of the three formats as the plain tree described in TreeReaders.cs.</summary>
+    /// <exception cref="FormatException">The file is not valid JSON / YAML / XML.</exception>
+    internal static object? ReadTree(string content, PackFormat format) => format switch
+    {
+        PackFormat.Json => JsonTree.Read(content),
+        PackFormat.Yaml => YamlTree.Read(content),
+        PackFormat.Xml => XmlTree.Read(content),
+        _ => throw new ArgumentOutOfRangeException(nameof(format)),
+    };
+
+    public static async Task<QuestionPack> LoadAsync(Stream stream, string fileName, CancellationToken cancellationToken = default) =>
+        Parse(await ReadTextAsync(stream, cancellationToken).ConfigureAwait(false), fileName);
+
+    /// <summary>The whole stream as text: UTF-8 unless a byte order mark says otherwise.</summary>
+    internal static async Task<string> ReadTextAsync(Stream stream, CancellationToken cancellationToken = default)
     {
         using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-        var content = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        return Parse(content, fileName);
+        return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public static QuestionPack LoadFile(string path) =>

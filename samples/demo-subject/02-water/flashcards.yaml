@@ -1,0 +1,6 @@
+title: Flashcards
+questions:
+  - id: boiling
+    type: flashcard
+    question: At what temperature does water boil at sea level?
+    answer: 100 °C

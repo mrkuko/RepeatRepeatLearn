@@ -463,3 +463,6 @@ Garbage/
 
 # Your own study packs: bundled into local builds (Library → Subjects), never committed
 subjects/
+
+# Private planning notes (e.g. docs/_ROADMAP.md); never committed
+docs/_*.md

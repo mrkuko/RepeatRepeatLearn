@@ -1,0 +1,11 @@
+title: Quick check
+questions:
+  - id: freezing
+    type: truefalse
+    question: Water freezes at 0 °C at sea level.
+    answer: true
+
+  - id: states
+    type: match
+    question: Connect each state with its name.
+    pairs: { solid: ice, liquid: water, gas: steam }

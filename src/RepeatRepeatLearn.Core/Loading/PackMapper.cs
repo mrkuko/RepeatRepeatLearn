@@ -342,7 +342,7 @@ internal sealed class PackMapper(string sourceName)
     private static bool? Bool(Dictionary<string, object?> obj, string[] keys) =>
         Get(obj, keys) is string s ? ParseBool(s) : null;
 
-    private static bool? ParseBool(string s) => s.Trim().ToLowerInvariant() switch
+    internal static bool? ParseBool(string s) => s.Trim().ToLowerInvariant() switch
     {
         "true" or "yes" or "y" or "1" or "on" => true,
         "false" or "no" or "n" or "0" or "off" => false,

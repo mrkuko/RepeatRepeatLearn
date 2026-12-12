@@ -1,0 +1,7 @@
+title: Demo subject – Planet Earth
+description: A tiny course that shows how a subject is built. Two topics, each with notes and a quiz.
+language: en
+topics:
+  - 01-the-solar-system
+  - folder: 02-water
+    title: Water and its states

@@ -1,0 +1,13 @@
+title: Planets
+questions:
+  - id: largest
+    question: Which planet is the largest?
+    options: [Earth, Jupiter, Saturn]
+    answer: Jupiter
+    explanation: Jupiter is more than twice as heavy as all the other planets together.
+
+  - id: third
+    type: text
+    question: Which planet is third from the Sun?
+    answer: Earth
+    hint: You are standing on it.
