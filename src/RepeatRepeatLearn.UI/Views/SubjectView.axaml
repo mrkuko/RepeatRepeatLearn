@@ -131,6 +131,27 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+
+            <!-- Remove an imported subject: asks first -->
+            <StackPanel IsVisible="{Binding CanRemove}">
+                <Button Classes="link" Command="{Binding AskRemoveCommand}" IsVisible="{Binding !IsConfirmingRemove}" HorizontalAlignment="Left">
+                    <TextBlock Text="Remove this subject from the app…" FontSize="12" />
+                </Button>
+                <Border Classes="warning" IsVisible="{Binding IsConfirmingRemove}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Remove this subject from the app? The file or folder you imported it from stays where it is. Your progress is kept, in case you import the subject again." />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="icon" Command="{Binding ConfirmRemoveCommand}">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconClose}" />
+                                    <TextBlock Text="Remove" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CancelRemoveCommand}" Content="Cancel" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

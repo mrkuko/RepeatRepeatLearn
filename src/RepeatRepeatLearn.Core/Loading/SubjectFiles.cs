@@ -1,3 +1,5 @@
+using System.IO.Enumeration;
+
 namespace RepeatRepeatLearn.Core.Loading;
 
 /// <summary>
@@ -17,12 +19,18 @@ public sealed class FolderSubjectFiles : ISubjectFiles
 {
     private readonly string _root;
 
-    public FolderSubjectFiles(string root)
+    /// <param name="maxFiles">Stop looking once there are more files than this (someone may pick their whole home folder).</param>
+    public FolderSubjectFiles(string root, int maxFiles = int.MaxValue)
     {
         _root = Path.GetFullPath(root);
-        Paths = Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories)
+        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0, IgnoreInaccessible = false };
+        var files = new FileSystemEnumerable<string>(_root, (ref FileSystemEntry entry) => entry.ToFullPath(), options)
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) => !entry.IsDirectory && !entry.FileName.StartsWith('.'),
+            ShouldRecursePredicate = (ref FileSystemEntry entry) => !entry.FileName.StartsWith('.'),
+        };
+        Paths = files.Take(maxFiles < int.MaxValue ? maxFiles + 1 : maxFiles)
             .Select(f => Path.GetRelativePath(_root, f).Replace('\\', '/'))
-            .Where(p => !p.Split('/').Any(part => part.StartsWith('.')))
             .ToList();
     }
 

@@ -1,8 +1,5 @@
 # Subject format
 
-> **Work in progress.** The app shows the subjects bundled from `subjects/` (see the README) and the demo subject
-> (Library → **Demo subject**). Opening a subject folder from disk is not there yet.
-
 A **subject** is a course, for example one university subject. It is a folder split into **topics**. Every topic
 can have **learning notes** (Markdown) and any number of **quizzes**. A quiz is an ordinary question file
 ([FORMAT.md](FORMAT.md)), so everything you already wrote keeps working.
@@ -23,6 +20,30 @@ subjects/
     extra-questions.yaml         ← a quiz file directly in the subject is a topic of its own
   web-stack-1.yaml               ← a quiz file next to the subjects is a subject with one topic
 ```
+
+## Getting a subject into the app
+
+In the Library:
+
+- **Import a subject (.rrl, .zip)…** on every platform. A `.rrl` file is an ordinary zip of the subject's folder with
+  another ending. On Android a `.rrl` file can also be opened straight from the file manager or a download.
+- **Import a subject folder…** on a computer, for a folder that is not zipped.
+
+To make a `.rrl` file, zip the subject's folder and rename the zip, or on Linux / macOS:
+
+```bash
+zip -r analytic-math.rrl analytic-math
+```
+
+The subject is **copied** into the app, so later changes to the original are not seen until you import it again. Importing a
+subject with the same folder name replaces the old version (the app asks first) and **keeps your progress**: progress
+belongs to the folder name, the file names and the question `id`s, so keep those the same. If a zip has no folder
+around the subject, the name of the zip is used instead. Only question files, `.md` notes and pictures are copied.
+
+An imported subject can be removed at the bottom of its page; its progress is kept in case you import it again.
+
+Subjects can also be built into the app from the `subjects/` folder (see the README). An imported subject with the same
+folder name is shown instead of the built-in one.
 
 ## Without any settings files
 

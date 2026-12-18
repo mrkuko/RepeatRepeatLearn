@@ -54,10 +54,12 @@ public sealed partial class SubjectViewModel : ViewModelBase, IProgressPage
     private readonly Action _startFinalExam;
     private readonly Action<IReadOnlyList<Question>, string> _startSelection;
     private readonly Action _back;
+    private readonly Func<Task>? _remove;
 
     /// <param name="startSelection">Starts an exam of some of the subject's questions, named e.g. "Review".</param>
+    /// <param name="remove">Deletes the subject from the app; null when it was not imported but comes with the app.</param>
     public SubjectViewModel(Subject subject, ProgressStore progress, Action<int> openTopic, Action startFinalExam,
-        Action<IReadOnlyList<Question>, string> startSelection, Action back)
+        Action<IReadOnlyList<Question>, string> startSelection, Action back, Func<Task>? remove = null)
     {
         Subject = subject;
         _progress = progress;
@@ -65,6 +67,7 @@ public sealed partial class SubjectViewModel : ViewModelBase, IProgressPage
         _startFinalExam = startFinalExam;
         _startSelection = startSelection;
         _back = back;
+        _remove = remove;
         Topics = subject.Topics.Select((topic, i) => new TopicRowViewModel(subject, topic, i, progress)).ToList();
     }
 
@@ -146,6 +149,23 @@ public sealed partial class SubjectViewModel : ViewModelBase, IProgressPage
         _progress.Book.Reset(Subject.Questions, Subject.Topics.Select(Subject.KeyOf));
         _progress.Save();
     }
+
+    // ---- Removing an imported subject --------------------------------------------------------
+
+    public bool CanRemove => _remove is not null;
+
+    /// <summary>"Remove this subject…" asks first, like the reset.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmingRemove { get; set; }
+
+    [RelayCommand]
+    private void AskRemove() => IsConfirmingRemove = true;
+
+    [RelayCommand]
+    private void CancelRemove() => IsConfirmingRemove = false;
+
+    [RelayCommand]
+    private Task ConfirmRemoveAsync() => _remove?.Invoke() ?? Task.CompletedTask;
 
     // ---- Navigation -------------------------------------------------------------------------
 

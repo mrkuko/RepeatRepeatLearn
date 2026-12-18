@@ -18,6 +18,9 @@ open them, and practise in exams. Questions you get wrong come back until they s
   its results) at the top, and **Settings** (how to study) and your **Account** at the bottom. The sidebar collapses
   to icons, and on a phone-sized window it is hidden: swipe right from the left side to roll it out. Leaving the Study page and coming
   back keeps your exam where you left it.
+- **Whole subjects, too:** topics with formatted notes, formulas and quizzes, and a final exam. Import a subject as a
+  folder or as a `.rrl` file (a zipped folder; works on the phone as well), update it later without losing your
+  progress. See [docs/SUBJECTS.md](docs/SUBJECTS.md).
 - **Question files in JSON, YAML or XML/XAML.** One format for all, documented in [docs/FORMAT.md](docs/FORMAT.md).
   Open several files at once to study them as one pool, and press **Reload** after editing a file.
 - **Six question types:** single choice, multiple choice, true/false, typed answer, matching pairs ("connect")
@@ -56,8 +59,8 @@ You need the .NET 10 SDK.
 dotnet run --project src/RepeatRepeatLearn.Desktop
 ```
 
-Open the **Library**, press **Try the demo** to see every question type, or open your own file. A file can also be given on the
-command line (this is also how "Open with…" works):
+Open the **Library**, press **Try the demo** to see every question type, or open your own file. A question file, a `.rrl`
+subject or a subject folder can also be given on the command line (this is also how "Open with…" works):
 
 ```bash
 dotnet run --project src/RepeatRepeatLearn.Desktop -- samples/demo.yaml

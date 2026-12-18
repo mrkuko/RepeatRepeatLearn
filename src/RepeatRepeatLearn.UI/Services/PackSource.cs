@@ -13,6 +13,11 @@ public sealed class PackSource(string name, Func<Task<Stream>> open)
 {
     public string Name { get; } = name;
 
+    /// <summary>A .rrl or .zip file: a subject to import, not a question file.</summary>
+    public bool IsArchive => SubjectStore.IsArchive(Name);
+
+    public Task<Stream> OpenAsync() => open();
+
     public async Task<QuestionPack> LoadAsync(CancellationToken cancellationToken = default)
     {
         await using var stream = await open().ConfigureAwait(false);

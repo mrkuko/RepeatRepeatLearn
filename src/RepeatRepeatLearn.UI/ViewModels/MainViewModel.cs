@@ -29,6 +29,12 @@ public sealed partial class MainViewModel : ViewModelBase
         Home.StartRequested += (pack, options) => StartCourse(pack, options);
         Home.SettingsRequested += () => Navigate(AppSection.Settings);
         Home.SubjectRequested += OpenSubject;
+        Home.LibraryRequested += () =>
+        {
+            LibraryPage = null;
+            Section = AppSection.Library;
+        };
+        Home.SubjectChanged += ForgetPagesOf;
         Auth = new AuthService(Session, Path.Combine(Path.GetDirectoryName(SettingsStore.FilePath)!, "session.json"));
         Sync = new ProgressSync(Progress, Auth);
         Account = new AccountViewModel(Session, Auth, Sync);
@@ -147,8 +153,27 @@ public sealed partial class MainViewModel : ViewModelBase
             openTopic: index => OpenTopic(subject, index),
             startFinalExam: () => StartFinalExam(subject),
             startSelection: (questions, what) => StartSelection(subject, questions, what),
-            back: () => LibraryPage = null);
+            back: () => LibraryPage = null,
+            remove: Home.IsImported(subject) ? () => Home.RemoveImportedAsync(subject) : null);
         Section = AppSection.Library;
+    }
+
+    /// <summary>A subject was replaced or removed: pages of the old version would lead to files that are gone.</summary>
+    private void ForgetPagesOf(string subjectId)
+    {
+        bool IsOfSubject(ViewModelBase? page) => page switch
+        {
+            SubjectViewModel s => s.Subject.Id == subjectId,
+            TopicViewModel t => t.Subject.Id == subjectId,
+            _ => false,
+        };
+        if (IsOfSubject(LibraryPage))
+            LibraryPage = null;
+        if (IsOfSubject(_studyReturnPage))
+        {
+            _studyReturnPage = null;
+            _studyHomeLabel = "Back to Library";
+        }
     }
 
     /// <summary>Review or weak spots of a subject: an exam of just these questions.</summary>

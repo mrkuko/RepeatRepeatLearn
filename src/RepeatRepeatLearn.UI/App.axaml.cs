@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using RepeatRepeatLearn.UI.Services;
 using RepeatRepeatLearn.UI.ViewModels;
 using RepeatRepeatLearn.UI.Views;
@@ -24,10 +25,11 @@ public partial class App : Application
             var main = Started(new MainViewModel());
             desktop.MainWindow = new MainWindow { DataContext = main };
 
-            // Question files given on the command line (or by "Open with…") are loaded right away.
-            var files = (desktop.Args ?? []).Where(File.Exists).Select(PackSource.FromPath).ToList();
-            if (files.Count > 0)
-                _ = main.Home.LoadAsync(files);
+            // Question files, .rrl files and subject folders given on the command line (or by "Open with…") are opened right away.
+            var args = desktop.Args ?? [];
+            _ = main.Home.OpenAsync(args.Where(File.Exists).Select(PackSource.FromPath).ToList());
+            if (args.FirstOrDefault(Directory.Exists) is { } folder)
+                _ = main.Home.ImportFolderAsync(folder);
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
@@ -38,12 +40,31 @@ public partial class App : Application
             singleView.MainView = new MainView { DataContext = Started(new MainViewModel()) };
         }
 
+        // "Open with…" on Android and macOS.
+        if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
+            activatable.Activated += (_, e) =>
+            {
+                if (e is not FileActivatedEventArgs { Files: { } items })
+                    return;
+                var sources = items.OfType<IStorageFile>().Select(PackSource.FromStorageFile).ToList();
+                if (_main is { } main)
+                    _ = main.Home.OpenAsync(sources);
+                else
+                    _openAtStart = sources; // the app was started by opening the file and has no page yet
+            };
+
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static MainViewModel Started(MainViewModel main)
+    private MainViewModel? _main;
+    private IReadOnlyList<PackSource> _openAtStart = [];
+
+    private MainViewModel Started(MainViewModel main)
     {
+        _main = main;
         _ = main.StartAsync();
+        _ = main.Home.OpenAsync(_openAtStart);
+        _openAtStart = [];
         return main;
     }
 }

@@ -20,10 +20,26 @@
                 <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
             </Border>
 
-            <!-- Bundled from subjects/: subject folders open their page, loose packs load with one tap -->
-            <StackPanel Spacing="8" IsVisible="{Binding HasSubjects}">
+            <!-- An import found a subject that is already there -->
+            <Border Classes="warning" IsVisible="{Binding IsAskingReplace}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding ReplaceQuestion}" TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Button Classes="icon" Command="{Binding ReplaceCommand}">
+                            <StackPanel>
+                                <PathIcon Data="{StaticResource IconRefresh}" />
+                                <TextBlock Text="Replace" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding KeepCurrentCommand}" Content="Cancel" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Bundled from subjects/ or imported: subject folders open their page, loose packs load with one tap -->
+            <StackPanel Spacing="8">
                 <TextBlock Classes="label" Text="SUBJECTS" />
-                <ItemsControl ItemsSource="{Binding Subjects}">
+                <ItemsControl ItemsSource="{Binding Subjects}" IsVisible="{Binding HasSubjects}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" />
@@ -45,6 +61,16 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <WrapPanel ItemSpacing="16" LineSpacing="4">
+                    <Button Classes="link" Command="{Binding ImportSubjectCommand}"
+                            ToolTip.Tip="A .rrl or .zip file with a subject: topics with notes and quizzes">
+                        <TextBlock Text="Import a subject (.rrl, .zip)…" />
+                    </Button>
+                    <Button Classes="link" Command="{Binding ImportFolderCommand}" IsVisible="{Binding CanImportFolder}"
+                            ToolTip.Tip="Copies a subject folder from this computer into the app">
+                        <TextBlock Text="Import a subject folder…" />
+                    </Button>
+                </WrapPanel>
             </StackPanel>
 
             <!-- Nothing loaded yet -->
