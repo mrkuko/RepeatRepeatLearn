@@ -3,7 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace RepeatRepeatLearn.UI.Services;
 
 /// <summary>A signed-in learner.</summary>
-public sealed record UserProfile(string DisplayName, string? Email = null);
+/// <param name="Id">The account's id (keeps the learner's progress apart from other accounts on the same device).</param>
+public sealed record UserProfile(string DisplayName, string? Email = null, string? Id = null);
 
 /// <summary>
 /// Who is studying: a signed-in <see cref="UserProfile"/>, or a guest when <see cref="User"/> is null.

@@ -5,9 +5,15 @@ using RepeatRepeatLearn.UI.Services;
 namespace RepeatRepeatLearn.UI.ViewModels;
 
 /// <summary>The Account page: who is studying, and the sign-in / create-account form.</summary>
-public sealed partial class AccountViewModel(UserSession session, AuthService auth) : ViewModelBase
+public sealed partial class AccountViewModel(UserSession session, AuthService auth, ProgressSync? sync = null) : ViewModelBase
 {
     public UserSession Session { get; } = session;
+
+    /// <summary>Syncing the learning progress with the account; null in the designer.</summary>
+    public ProgressSync? Sync { get; } = sync;
+
+    [RelayCommand]
+    private Task SyncNowAsync() => Sync?.SyncAsync() ?? Task.CompletedTask;
 
     /// <summary>Where this device keeps the settings.</summary>
     public string SettingsLocation => SettingsStore.FilePath;

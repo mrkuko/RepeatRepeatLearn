@@ -30,7 +30,23 @@ public sealed partial class MainViewModel : ViewModelBase
         Home.SettingsRequested += () => Navigate(AppSection.Settings);
         Home.SubjectRequested += OpenSubject;
         Auth = new AuthService(Session, Path.Combine(Path.GetDirectoryName(SettingsStore.FilePath)!, "session.json"));
-        Account = new AccountViewModel(Session, Auth);
+        Sync = new ProgressSync(Progress, Auth);
+        Account = new AccountViewModel(Session, Auth, Sync);
+        Session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(UserSession.User))
+                OnAccountChanged();
+        };
+    }
+
+    /// <summary>Keeps the signed-in learner's progress in their account, across devices.</summary>
+    public ProgressSync Sync { get; }
+
+    /// <summary>Someone signed in or out (also when the saved sign-in is restored at start-up): show their progress, then sync it.</summary>
+    private void OnAccountChanged()
+    {
+        Progress.SwitchAccount(Session.User?.Id);
+        _ = Sync.SyncAsync();
     }
 
     /// <summary>Signing in and out (Supabase).</summary>
@@ -243,8 +259,11 @@ public sealed partial class MainViewModel : ViewModelBase
         StudyPage = new QuizViewModel(exam, _course!.Options, _studyTitle ?? _course.Pack.Title, ShowResults,
             _studySubject is { } subject ? subject.NotesFor : null, ReadNotes, Record);
 
-    private void ShowResults(Exam exam) =>
+    private void ShowResults(Exam exam)
+    {
         StudyPage = new ResultsViewModel(_course!, exam, ShowExam, LeaveStudy, _studyTitle, _studyHomeLabel);
+        _ = Sync.SyncAsync(); // an exam is a good moment to share progress and take in the other devices'
+    }
 
     /// <summary>Done studying for now: drop the finished exam and go back to where it was started (Library, topic or subject).</summary>
     private void LeaveStudy()

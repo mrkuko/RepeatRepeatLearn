@@ -21,6 +21,9 @@ public sealed class QuestionProgress
 
     /// <summary>When it was last answered (UTC).</summary>
     public DateTime? LastAnswered { get; set; }
+
+    /// <summary>When this record last changed (UTC), also by a reset. Between devices the newer record wins.</summary>
+    public DateTime UpdatedAt { get; set; }
 }
 
 /// <summary>What the learner did with a topic beyond its questions.</summary>
@@ -28,6 +31,9 @@ public sealed class TopicProgress
 {
     /// <summary>The notes were scrolled to their end at least once.</summary>
     public bool NotesRead { get; set; }
+
+    /// <summary>When this record last changed (UTC). Between devices the newer record wins.</summary>
+    public DateTime UpdatedAt { get; set; }
 }
 
 /// <summary>Everything that is saved: progress per question (by <see cref="Question.Key"/>) and per topic.</summary>
@@ -39,6 +45,18 @@ public sealed class ProgressData
 
     /// <summary>By "subjectId/topicId".</summary>
     public Dictionary<string, TopicProgress> Topics { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Questions changed on this device and not yet sent to the account (by key).</summary>
+    public HashSet<string> PendingQuestions { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Topics changed on this device and not yet sent to the account (by key).</summary>
+    public HashSet<string> PendingTopics { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>The server's time of the newest question row downloaded; the next download starts after it.</summary>
+    public DateTimeOffset? QuestionsPulledUpTo { get; set; }
+
+    /// <summary>The server's time of the newest topic row downloaded.</summary>
+    public DateTimeOffset? TopicsPulledUpTo { get; set; }
 }
 
 /// <summary>Counts for a set of questions, e.g. a topic or a whole subject.</summary>
@@ -73,14 +91,28 @@ public sealed class ProgressBook
     {
         Data = data ?? new ProgressData();
         _now = clock ?? (() => DateTime.Now);
+        // Progress saved before syncing existed has no change time: its last answer is the best guess.
+        foreach (var p in Data.Questions.Values.Where(p => p.UpdatedAt == default))
+            p.UpdatedAt = p.LastAnswered ?? DateTime.UnixEpoch;
+    }
+
+    /// <summary>Now in UTC, to the microsecond: the database keeps no finer times, and a record must look the same after a round trip.</summary>
+    private DateTime UtcNow
+    {
+        get
+        {
+            var now = _now().ToUniversalTime();
+            return new DateTime(now.Ticks - now.Ticks % 10, DateTimeKind.Utc);
+        }
     }
 
     public ProgressData Data { get; }
 
     public DateOnly Today => DateOnly.FromDateTime(_now());
 
+    /// <summary>The question's progress; null when it was never answered (or was reset).</summary>
     public QuestionProgress? Get(Question question) =>
-        Data.Questions.GetValueOrDefault(question.Key);
+        Data.Questions.GetValueOrDefault(question.Key) is { Seen: > 0 } p ? p : null;
 
     /// <summary>Records the first answer of a question in an exam.</summary>
     public void Record(Question question, bool correct)
@@ -106,7 +138,8 @@ public sealed class ProgressBook
             p.Box = 1;
             p.Due = Today.AddDays(IntervalDays[0]);
         }
-        p.LastAnswered = _now().ToUniversalTime();
+        p.LastAnswered = p.UpdatedAt = UtcNow;
+        Data.PendingQuestions.Add(question.Key);
     }
 
     public bool IsDue(Question question) => Get(question) is { Box: > 0, Due: { } due } && due <= Today;
@@ -146,13 +179,23 @@ public sealed class ProgressBook
             .Select(x => x.Question)
             .ToList();
 
-    /// <summary>Forgets everything about these questions (and, with <paramref name="topicKeys"/>, about those topics).</summary>
+    /// <summary>
+    /// Forgets everything about these questions (and, with <paramref name="topicKeys"/>, about those topics). What was
+    /// known is replaced by an empty record rather than removed, so the reset reaches the learner's other devices too.
+    /// </summary>
     public void Reset(IEnumerable<Question> questions, IEnumerable<string>? topicKeys = null)
     {
-        foreach (var q in questions)
-            Data.Questions.Remove(q.Key);
-        foreach (var key in topicKeys ?? [])
-            Data.Topics.Remove(key);
+        var now = UtcNow;
+        foreach (var key in questions.Select(q => q.Key).Where(Data.Questions.ContainsKey))
+        {
+            Data.Questions[key] = new QuestionProgress { UpdatedAt = now };
+            Data.PendingQuestions.Add(key);
+        }
+        foreach (var key in (topicKeys ?? []).Where(Data.Topics.ContainsKey))
+        {
+            Data.Topics[key] = new TopicProgress { UpdatedAt = now };
+            Data.PendingTopics.Add(key);
+        }
     }
 
     public bool NotesRead(string topicKey) => Data.Topics.GetValueOrDefault(topicKey)?.NotesRead == true;
@@ -165,7 +208,50 @@ public sealed class ProgressBook
         if (!Data.Topics.TryGetValue(topicKey, out var t))
             Data.Topics[topicKey] = t = new TopicProgress();
         t.NotesRead = true;
+        t.UpdatedAt = UtcNow;
+        Data.PendingTopics.Add(topicKey);
         return true;
+    }
+
+    // ---- Syncing with the account -------------------------------------------------------------
+
+    /// <summary>
+    /// Takes in a question record from the account: it replaces the local one when it is newer. A local record that is
+    /// newer stays and is marked to be sent. Returns true when something changed here.
+    /// </summary>
+    public bool MergeRemote(string key, QuestionProgress remote)
+    {
+        if (Data.Questions.TryGetValue(key, out var local) && local.UpdatedAt >= remote.UpdatedAt)
+        {
+            if (local.UpdatedAt > remote.UpdatedAt)
+                Data.PendingQuestions.Add(key);
+            return false;
+        }
+        Data.Questions[key] = remote;
+        Data.PendingQuestions.Remove(key);
+        return true;
+    }
+
+    /// <summary>Like <see cref="MergeRemote(string, QuestionProgress)"/>, for a topic record.</summary>
+    public bool MergeRemote(string key, TopicProgress remote)
+    {
+        if (Data.Topics.TryGetValue(key, out var local) && local.UpdatedAt >= remote.UpdatedAt)
+        {
+            if (local.UpdatedAt > remote.UpdatedAt)
+                Data.PendingTopics.Add(key);
+            return false;
+        }
+        Data.Topics[key] = remote;
+        Data.PendingTopics.Remove(key);
+        return true;
+    }
+
+    /// <summary>Marks everything as not yet sent, e.g. a guest's progress that is moved into an account.</summary>
+    public void MarkAllPending()
+    {
+        Data.PendingQuestions.UnionWith(Data.Questions.Keys);
+        Data.PendingTopics.UnionWith(Data.Topics.Keys);
+        Data.QuestionsPulledUpTo = Data.TopicsPulledUpTo = null;
     }
 
     /// <summary>A question that appears twice (e.g. a quiz listed in two places) is counted once.</summary>

@@ -33,7 +33,8 @@ open them, and practise in exams. Questions you get wrong come back until they s
   **Repeat exam**, **Next exam** or back to the Library.
 - **Remembers what you know.** Every answer is saved; questions come back for review on the right day (spaced
   repetition): soon after a mistake, later and later while you know them. **Review** the questions due today, practise
-  your **weak spots**, and see how much of a pack or subject you have mastered.
+  your **weak spots**, and see how much of a pack or subject you have mastered. Signed in, the progress is kept in
+  your account and follows you between your phone and your computer (offline answers are sent later).
 - Light and dark theme (follows the system), keyboard shortcuts (Enter = check / next, 1–9 = pick an option),
   settings saved automatically as you change them.
 
@@ -86,6 +87,14 @@ dotnet build src/RepeatRepeatLearn.Android -c Release
 
 The Android project is not part of `RepeatRepeatLearn.slnx`, so building the solution works without the workload.
 
+### Accounts and syncing
+
+Sign-in and progress syncing use [Supabase](https://supabase.com) (project URL and public key in
+`src/RepeatRepeatLearn.UI/Services/SupabaseConfig.cs`). The database tables for the progress are in
+[`supabase/migrations`](supabase/migrations): run each file once in the Supabase dashboard (SQL Editor). Every learner
+can read and change only their own rows. Without the tables the app still works; the Account page then says that the
+progress could not be synced.
+
 ## Write your own questions
 
 ```yaml
@@ -124,6 +133,7 @@ src/
 tests/RepeatRepeatLearn.Core.Tests/
 samples/                       Demo pack as YAML, JSON and XML, and a demo subject
 subjects/                      Your own packs, bundled into the app (git-ignored)
+supabase/migrations/           Database tables for syncing progress (run in the Supabase SQL editor)
 docs/FORMAT.md                 Question file reference
 docs/SUBJECTS.md               Subject folders: topics, notes and quizzes
 ```

@@ -316,7 +316,7 @@ public sealed partial class HomeViewModel : ViewModelBase
             {
                 var subject = await SubjectLoader.LoadSubjectAsync(files, folder);
                 if (subject.Topics.Count > 0)
-                    entries.Add((folder, LibraryEntry.For(subject, _progress?.Book)));
+                    entries.Add((folder, LibraryEntry.For(subject, _progress)));
             }
             entries.AddRange(PackSource.Subjects.Select(p => (p.Source.Name, LibraryEntry.For(p))));
 

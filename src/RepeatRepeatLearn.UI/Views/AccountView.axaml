@@ -33,11 +33,23 @@
                     <StackPanel Spacing="8" IsVisible="{Binding Session.IsGuest}">
                         <Border Classes="divider" />
                         <TextBlock Classes="muted" Margin="0,4,0,0"
-                                   Text="You are studying as a guest. Sign in to have your own account; studying keeps working without one." />
+                                   Text="You are studying as a guest. Sign in to keep your progress in your account and on all your devices; studying keeps working without one." />
                     </StackPanel>
 
                     <!-- Signed in -->
                     <StackPanel Spacing="12" IsVisible="{Binding Session.IsSignedIn}">
+                        <Border Classes="divider" />
+                        <StackPanel Spacing="6" IsVisible="{Binding Sync, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock FontWeight="SemiBold" Text="Your progress is kept in your account" />
+                            <TextBlock Classes="caption" Text="It follows you to every device you sign in on. Answers made offline are sent later." />
+                            <TextBlock Classes="caption" Text="{Binding Sync.Status}" />
+                            <Button Classes="icon" Command="{Binding SyncNowCommand}" IsEnabled="{Binding Sync.IsIdle}" HorizontalAlignment="Left">
+                                <StackPanel>
+                                    <PathIcon Data="{StaticResource IconRefresh}" />
+                                    <TextBlock Text="Sync now" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
                         <Border Classes="divider" />
                         <Button Classes="icon" Command="{Binding SignOutCommand}" IsEnabled="{Binding !IsBusy}">
                             <StackPanel>

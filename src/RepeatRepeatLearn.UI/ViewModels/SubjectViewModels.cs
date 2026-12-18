@@ -13,9 +13,9 @@ namespace RepeatRepeatLearn.UI.ViewModels;
 /// </summary>
 public sealed class LibraryEntry : ObservableObject
 {
-    private readonly ProgressBook? _progress;
+    private readonly ProgressStore? _progress;
 
-    private LibraryEntry(string name, Subject? subject, BundledPack? pack, ProgressBook? progress)
+    private LibraryEntry(string name, Subject? subject, BundledPack? pack, ProgressStore? progress)
     {
         Name = name;
         Subject = subject;
@@ -23,7 +23,7 @@ public sealed class LibraryEntry : ObservableObject
         _progress = progress;
     }
 
-    public static LibraryEntry For(Subject subject, ProgressBook? progress = null) => new(subject.Title, subject, null, progress);
+    public static LibraryEntry For(Subject subject, ProgressStore? progress = null) => new(subject.Title, subject, null, progress);
 
     public static LibraryEntry For(BundledPack pack) => new(pack.Name, null, pack, null);
 
@@ -32,7 +32,7 @@ public sealed class LibraryEntry : ObservableObject
     /// <summary>E.g. "11 topics · 520 questions · 35 % mastered · 14 due" for a subject; nothing for a single file.</summary>
     public string? Detail => Subject is null ? null
         : _progress is null ? Texts.SubjectSummary(Subject)
-        : Texts.SubjectSummary(Subject) + Texts.ProgressSuffix(_progress.Summarize(Subject.Questions));
+        : Texts.SubjectSummary(Subject) + Texts.ProgressSuffix(_progress.Book.Summarize(Subject.Questions));
 
     public bool HasDetail => Subject is not null;
 
@@ -65,7 +65,7 @@ public sealed partial class SubjectViewModel : ViewModelBase, IProgressPage
         _startFinalExam = startFinalExam;
         _startSelection = startSelection;
         _back = back;
-        Topics = subject.Topics.Select((topic, i) => new TopicRowViewModel(subject, topic, i, progress.Book)).ToList();
+        Topics = subject.Topics.Select((topic, i) => new TopicRowViewModel(subject, topic, i, progress)).ToList();
     }
 
     public Subject Subject { get; }
@@ -160,7 +160,7 @@ public sealed partial class SubjectViewModel : ViewModelBase, IProgressPage
 }
 
 /// <summary>A topic in the subject's list: number, title, what it holds and how far the learner got.</summary>
-public sealed class TopicRowViewModel(Subject subject, Topic topic, int index, ProgressBook progress) : ObservableObject
+public sealed class TopicRowViewModel(Subject subject, Topic topic, int index, ProgressStore progress) : ObservableObject
 {
     public int Index { get; } = index;
     public int Number => Index + 1;
@@ -169,9 +169,9 @@ public sealed class TopicRowViewModel(Subject subject, Topic topic, int index, P
     public bool HasDescription => !string.IsNullOrWhiteSpace(topic.Description);
 
     /// <summary>E.g. "Notes (read) · 2 quizzes · 45 questions".</summary>
-    public string Detail => Texts.TopicSummary(topic, progress.NotesRead(subject.KeyOf(topic)));
+    public string Detail => Texts.TopicSummary(topic, progress.Book.NotesRead(subject.KeyOf(topic)));
 
-    private ProgressSummary Progress => progress.Summarize(topic.Questions);
+    private ProgressSummary Progress => progress.Book.Summarize(topic.Questions);
 
     public bool HasProgress => Progress.Seen > 0;
     public string ProgressText => Texts.ProgressShort(Progress);

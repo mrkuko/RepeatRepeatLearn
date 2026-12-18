@@ -4,6 +4,7 @@ using Supabase;
 using Supabase.Gotrue;
 using Supabase.Gotrue.Exceptions;
 using static Supabase.Gotrue.Constants;
+using RepeatRepeatLearn.Core.Progress;
 using Client = Supabase.Client;
 
 namespace RepeatRepeatLearn.UI.Services;
@@ -50,6 +51,28 @@ public sealed class AuthService
             // Offline or the server hiccuped: the saved session is kept and tried again next time.
         }
         SyncSession();
+    }
+
+    /// <summary>
+    /// The signed-in account and its access token, for syncing progress; with <paramref name="refresh"/> after the server
+    /// refused the token, a new one. Null when nobody is signed in (or the token cannot be renewed now).
+    /// </summary>
+    public async Task<SyncAccount?> GetSyncAccountAsync(bool refresh, CancellationToken cancellationToken = default)
+    {
+        if (refresh)
+        {
+            try
+            {
+                await _client.Auth.RefreshSession();
+            }
+            catch (Exception ex) when (ex is GotrueException || IsNetworkError(ex))
+            {
+                return null;
+            }
+        }
+        return _client.Auth.CurrentSession is { AccessToken: { Length: > 0 } token } && _client.Auth.CurrentUser?.Id is { } id
+            ? new SyncAccount(id, token)
+            : null;
     }
 
     public async Task SignInAsync(string email, string password)
@@ -106,7 +129,7 @@ public sealed class AuthService
     private void SyncSession()
     {
         if (_client.Auth.CurrentUser is { } user)
-            _session.SignIn(new UserProfile(DisplayName(user), user.Email));
+            _session.SignIn(new UserProfile(DisplayName(user), user.Email, user.Id));
         else
             _session.SignOut();
     }
